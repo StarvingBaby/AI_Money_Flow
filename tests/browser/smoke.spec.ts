@@ -1,0 +1,86 @@
+import { expect, test } from '@playwright/test'
+
+for (const width of [375, 768, 1440]) {
+  for (const route of ['capital', 'risk', 'outlook']) {
+    test(`${route} at ${width}px: readable and no overflow`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
+      await page.setViewportSize({ width, height: 1000 })
+      await page.goto(`./#/${route}`)
+      await expect(page.locator('h1')).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await expect(page.locator('main')).toContainText(route === 'outlook' ? 'The baseline comes first.' : route === 'risk' ? 'Illustrative Data — UI Preview' : 'Download source-traceable JSON')
+      if (route === 'capital') await expect(page.locator('main')).not.toContainText('Illustrative Data — UI Preview')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      expect(errors).toEqual([])
+      if (route !== 'outlook') {
+        expect(await page.locator('.recharts-surface').count()).toBeGreaterThan(0)
+        const svgWidth = await page.locator('.recharts-surface').first().evaluate(node => node.getBoundingClientRect().width)
+        expect(svgWidth).toBeGreaterThan(150)
+      }
+      await page.screenshot({ path: `artifacts/${route}-${width}.png`, fullPage: true })
+      await page.reload()
+      await expect(page.locator('h1')).toBeVisible()
+      expect(await page.locator('nav [aria-current="page"]').getAttribute('href')).toBe(`#/${route}`)
+    })
+  }
+}
+
+test('navigation, native modal, keyboard sliders and deterministic resets', async ({ page }) => {
+  await page.goto('./#/capital')
+  const sources = page.getByRole('button', { name: /Data & methodology/ })
+  await sources.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).not.toBeVisible()
+  await expect(sources).toBeFocused()
+  await page.getByRole('link', { name: 'Market Risk', exact: true }).click()
+  const nvda = page.getByRole('slider', { name: 'NVDA weight', exact: true })
+  await nvda.focus()
+  await page.keyboard.press('End')
+  await expect(nvda).toHaveValue('100')
+  await expect(page.getByLabel('SPY weight', { exact: true })).toHaveText('0%')
+  await expect(page.getByTestId('allocation-total')).toHaveText('100%')
+  await page.getByRole('button', { name: 'Reset allocation' }).click()
+  await expect(nvda).toHaveValue('30')
+  await page.getByRole('link', { name: 'Outlook', exact: true }).click()
+  await page.getByRole('button', { name: 'Bull', exact: true }).click()
+  const growth = page.getByRole('slider', { name: 'Annual revenue growth', exact: true })
+  await expect(growth).toHaveValue('45')
+  await growth.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(growth).toHaveValue('46')
+  await expect(page.getByRole('status')).toContainText('Custom assumptions')
+  await page.getByRole('button', { name: 'Reset to Base case' }).click()
+  await expect(growth).toHaveValue('20')
+  await expect(page.getByRole('slider', { name: 'Free cash flow margin', exact: true })).toHaveValue('40')
+  await expect(page.getByRole('slider', { name: 'Discount rate', exact: true })).toHaveValue('10')
+  await expect(page.getByLabel('Present value of FCF unavailable')).toHaveText('—')
+})
+
+test('real financial data, company toggles, ratios, source evidence and reduced motion', async ({ page }) => {
+  await page.goto('./#/capital')
+  await page.getByRole('button', { name: 'Explain Cash-flow metrics' }).click()
+  await expect(page.getByRole('note', { name: 'Cash-flow metrics' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('note', { name: 'Cash-flow metrics' })).not.toBeVisible()
+  const microsoft = page.getByRole('group', { name: 'Visible chart series' }).getByRole('button', { name: /Microsoft/ })
+  await microsoft.click()
+  await expect(microsoft).toHaveAttribute('aria-pressed', 'false')
+  await page.getByText('View chart values as a table').first().click()
+  await expect(page.getByRole('table').first()).toBeVisible()
+  await page.getByRole('button', { name: 'CapEx / Revenue', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('Ratios are calculated from matched quarterly inputs')
+  await page.getByText('Financial records & original source evidence').click()
+  await expect(page.locator('.evidence-table')).toBeVisible()
+  await page.locator('.evidence-table summary').first().click()
+  await expect(page.locator('.evidence-table details').first()).toContainText('us-gaap:')
+  expect(await page.getByRole('button', { name: '1Y', exact: true }).evaluate(node => getComputedStyle(node).transitionDuration)).toBe('0s')
+})
+
+test('Capital Flow reports unavailable data when JSON cannot be loaded', async ({ page }) => {
+  await page.route('**/data/financials.json', route => route.fulfill({ status: 503, body: 'unavailable' }))
+  await page.goto('./#/capital')
+  await expect(page.getByRole('alert')).toContainText('HTTP 503')
+  await expect(page.locator('main')).not.toContainText('Illustrative Data — UI Preview')
+})

@@ -1,0 +1,55 @@
+[
+  {
+    "issuer": "NVDA",
+    "period_end": "2025-04-27",
+    "expected_usd": {
+      "revenue": 44062000000,
+      "operating_cash_flow": 27414000000,
+      "cash_capex": 1227000000
+    },
+    "source_url": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2026/default.aspx",
+    "source_locator": "Condensed consolidated income/cash flow statements, three months ended April 27 2025; in millions",
+    "note": "Cash outflow magnitude for PPE AND intangible assets. Simplified project FCF excludes separate principal payments, unlike company-defined FCF.",
+    "verified_at": "2026-11-27T04:55:37+00:00"
+  },
+  {
+    "issuer": "MSFT",
+    "period_end": "2025-03-31",
+    "expected_usd": {
+      "revenue": 70066000000,
+      "operating_cash_flow": 37044000000,
+      "cash_capex": 16745000000
+    },
+    "source_url": "https://www.microsoft.com/en-us/investor/earnings/fy-2025-q3/cash-flows",
+    "additional_source_url": "https://www.microsoft.com/en-us/investor/earnings/fy-2025-q3/income-statements",
+    "source_locator": "Three Months Ended March 31 2025 column (not Nine Months); in millions",
+    "note": "Original official IR standalone quarter independently checks normalized SEC cash flows.",
+    "verified_at": "2026-11-27T04:55:37+00:00"
+  },
+  {
+    "issuer": "GOOGL",
+    "period_end": "2025-03-31",
+    "expected_usd": {
+      "revenue": 90234000000,
+      "operating_cash_flow": 36150000000,
+      "cash_capex": 17197000000
+    },
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+    "source_locator": "Consolidated Statements of Income and Cash Flows; three months ended March 31 2025; in millions",
+    "note": "Read original filing tables independently of Company Facts extraction.",
+    "verified_at": "2026-11-27T04:55:37+00:00"
+  },
+  {
+    "issuer": "META",
+    "period_end": "2025-03-31",
+    "expected_usd": {
+      "revenue": 42314000000,
+      "operating_cash_flow": 24026000000,
+      "cash_capex": 12941000000
+    },
+    "source_url": "https://investor.atmeta.com/investor-news/press-release-details/2025/Meta-Reports-First-Quarter-2025-Results/default.aspx",
+    "source_locator": "Condensed consolidated statements; three months ended March 31 2025; in millions",
+    "note": "Narrow cash-PPE spending excludes 751 million finance-lease principal; company headline CapEx and FCF therefore differ.",
+    "verified_at": "2026-11-27T04:55:37+00:00"
+  }
+]

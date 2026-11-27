@@ -1,0 +1,200 @@
+# AI Money Flow — Implementation Plan
+
+Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 2A SEC financial integration implemented. Phase 2B and Phase 3 remain pending approval.**
+
+## 1. Inspection and scope decisions
+
+Read all 15 sections of `AI_Money_Flow_Codex_PRD.md` and inspected `design-references/capital.png`, `risk.png`, and `outlook.png`. The repository contains those inputs and Git metadata; no application, dependency manifests, workflows, datasets, or repository AGENTS.md were found. The instructor's `Final Project.pdf` is absent, so assignment requirements are taken from the PRD rather than independently verified. Git status could not be established because Git rejected repository ownership; `.git/config` contains no remote. No Git configuration was changed.
+
+The owner's Phase 0-only instruction supersedes the PRD's request to start scaffolding in M0. This iteration creates only this document and `DATA_SOURCE_PLAN.md`. Later phases remain sequential.
+
+Use three primary views: Capital Flow, Market Risk, Outlook. Sources and methodology belong in expandable sections/a shared drawer. Track NVDA, MSFT, Alphabet, and META; market instruments are NVDA, SOXX, SPY. Alphabet is one issuer, not two observations for GOOG and GOOGL.
+
+### Visual translation and reference conflicts
+
+Adopt warm paper `#F5F0E6`, ink headlines, vermilion `#B3262D`, steel blue `#7791AD`, thin rules, square controls, editorial serif headlines, readable body text, and tabular numerals. Use a responsive research-column layout that stacks on mobile. Distinguish series with labels and line patterns as well as color.
+
+Keep the references' typography, spacing, grid, segmented controls, sliders, and expandable equations. Their figures, takeaways, dates, chart shapes, and forecasts are not evidence and must not be transcribed as financial facts. Specific deviations:
+
+- Exclude Amazon, extra primary navigation, video CTAs, compare-pin functionality, and decorative hero imagery from V1.
+- Replace literal payment arrows with an explicitly conceptual relationship diagram. Highlighting a relationship must not imply a disclosed payment amount or proven causation.
+- Outlook uses one annual growth assumption applied to TTM revenue, not the reference's compounded quarterly growth. Do not reproduce its market-cap yield or label the assumed discount rate an estimated WACC.
+- A risk-return scatter is required; an optimized efficient frontier is optional and must not be drawn decoratively.
+
+## 2. Minimal architecture
+
+React + TypeScript + Vite + Recharts renders static JSON. Python with pandas/NumPy fetches, normalizes, validates, and calculates reference statistics. GitHub Actions refreshes datasets and deploys the static build to GitHub Pages. No server, database, accounts, or browser-held API keys.
+
+Proposed layout, to create incrementally after approval:
+
+```text
+README.md
+IMPLEMENTATION_PLAN.md
+DATA_SOURCE_PLAN.md
+design-references/                 existing visual inputs
+docs/
+  methodology.md                  formulas, periods, limitations
+  data_audit.md                   reconciliation evidence and license decision
+src/
+  pages/                          CapitalFlow, MarketRisk, Outlook
+  components/                     charts, controls, disclosures, data states
+  lib/                            pure quant/scenario functions, dataset loader
+  types/                          canonical dataset contracts
+  styles/                         design tokens and responsive layout
+public/data/
+  manifest.json                   schema/dataset version, hashes, freshness
+  <dataset-version>/              coherent financial/market/rates/baseline JSON
+scripts/
+  sources/                        SEC, IR, FRED, replaceable prices adapter
+  config/                         issuer/tag mappings, source policies
+  normalize_financials.py
+  calculate_metrics.py
+  validate_data.py
+  refresh_data.py                  single orchestration entry point
+data/manual/                      source-cited NVIDIA disclosures if needed
+tests/
+  python/                         accounting, quality and reference quant tests
+  frontend/                       pure functions and critical interactions
+.github/workflows/
+  refresh-data.yml
+  deploy.yml
+```
+
+Use hash navigation to avoid Pages deep-link rewrites, and derive asset URLs from Vite's configured base. Resolve the repository name before deployment. Vite documents the project-site base-path requirement in its [static deployment guide](https://vite.dev/guide/static-deploy.html#github-pages).
+
+Python owns source normalization and reference statistics; TypeScript owns immediate range, portfolio, and scenario interactions. Publish aligned daily observations and baseline metadata, not just fixed summary statistics. Both languages consume tiny shared synthetic golden fixtures for numerical agreement. Statistical helpers remain independent of React; use Vitest for TypeScript and pytest for Python, without introducing a general modeling framework.
+
+For versioning, retain compact validated public snapshots in Git only where source terms permit. Raw restricted responses stay out of Git and public artifacts. Stage each candidate snapshot, validate all files, then publish a manifest referencing that version. A failed fetch/validation never replaces the last good snapshot. A first run without valid data publishes explicit unavailable states, not invented fallback numbers.
+
+Use a manual/scheduled refresh workflow that validates and commits permitted changed datasets, then explicitly invokes the reusable build/deploy workflow. Do not depend on a bot commit triggering another workflow. A normal code push also runs checks and deployment. Add concurrency protection and least-privilege job permissions; failed builds/deployments leave the existing Pages release intact.
+
+## 3. Decisions, ambiguities, and risks
+
+| Issue | Proposed V1 decision / next evidence needed | Priority |
+|---|---|---|
+| Public market-data license and budget | No provider selected. Obtain written terms covering public JSON downloads, charts and derived series; assess institutional access first. See data plan. | Launch blocker for full Market Risk |
+| Funding origin is broader than OCF | Present OCF/CapEx as internal cash-generation coverage, not a tracing of debt/equity financing. Explain fungibility of cash; detailed debt/equity flow accounting requires additional scope. | P0 interpretation |
+| Fiscal versus calendar quarters | Calendar-quarter-end buckets for hyperscalers where validated; NVDA remains on exact fiscal dates. Never interpolate or silently relabel NVDA observations. | P0 |
+| CapEx definitions | Cash PPE purchases only for cross-company comparisons; disclose excluded finance leases and other noncash additions. | P0 |
+| NVIDIA disclosure taxonomy | Data Center is a market disclosure, not synonymous with Compute & Networking. Audit definition changes; do not splice incompatible histories. | P0 |
+| History target | Target 20 standalone quarters, minimum 12 where verified; 3 years of daily prices plus prior close. Disclose shorter history and disable unsupported selectors. | P0 |
+| Scenario boundaries | Proposed annual growth -50% to +100%, FCF margin -20% to 80%, discount rate 0% to 30%; these are UI assumptions, not credible forecast bounds. Confirm in Phase 3 review. | P0 |
+| Preset assumptions | Use documented illustrative presets with explicit labels, not inferred company guidance. Approve values during Phase 3; no numeric forecast claims in Phase 1. | P0 |
+| Sharpe convention | Daily excess-return mean annualized over portfolio return volatility; use same date-aligned risk-free vector for all portfolios. | P0 |
+| Rebalancing | Static weights applied to each aligned daily return imply daily rebalancing for any modeled path; no costs or leverage. | P0 |
+| GitHub configuration | Remote, Pages settings, default branch, Actions permissions and source credentials remain unconfigured/unverified. Resolve ownership error through an authorized workspace configuration repair. | Before deployment |
+| Deadline and workload | Dates below assume prompt approval and regular work. Cut optional features before data rigor; do not declare a reduced release fully PRD compliant. | P0 |
+
+No paid subscription, external publication, or credential is needed for Phase 0. The owner must decide provider spend/entitlements before licensed ingestion. Lack of a price license does not block the UI prototype or official-statement work; it does block claiming a complete three-page research product.
+
+## 4. Roadmap and testable gates
+
+Dates are targets, not automatic authorization. The owner authorized Phases 0, 1 and 2A (SEC financial integration only). Market/rates/Outlook integration, Phase 2B, Phase 3 and deployment remain unauthorized.
+
+| Phase / target | Deliverables and priorities | Exit acceptance criteria |
+|---|---|---|
+| 0 — Nov 26 | P0 repository review, feasibility, architecture, plans | Both planning documents written; uncertainties and source limits explicit; no app scaffolding or ETL implementation |
+| 1 — Nov 27–29, after approval | P0 design system and UI prototype; early source-audit gate | Scope below accepted; build/typecheck passes; three-view shell and reusable controls work; mobile/keyboard states reviewed; no purported financial results |
+| 2 — Nov 30–Dec 4 | P0 ingestion, accounting normalization, versioned JSON, pipeline quality tests | Four issuers audited; >=2 quarters per issuer reconcile OCF and cash CapEx to filings; NVIDIA revenue reconciled; YTD/Q4/restatement tests pass; permitted price history/actions verified or blocker explicitly remains; failed refresh preserves good data |
+| 3 — Dec 5–9 | P0 verified quantitative models and real interactive research | Capital Flow company/metric/history controls and conceptual highlights; consistent date-range performance and portfolio metrics; Bull/Base/Bear, bounded assumptions, reset and sensitivity; source-backed findings; golden tests pass |
+| 4 — Dec 10–12 | P0 integrated QA, docs, Pages and self-update proof | All numerical/data/UI gates below pass; public deep links and reload work; manual refresh plus observed scheduled run verified; source freshness visible; documentation complete |
+| Delivery — Dec 13 | Final review and submission | Public URL verified and limitations disclosed; obtain shadow-grade feedback earlier than final 24h if available |
+
+### Phase 1 exact scope
+
+1. Establish React/TypeScript/Vite, Recharts, minimal scripts, and TypeScript test tooling. Select compatible dependency/runtime versions at implementation time and lock them.
+2. Before polished chart work, produce a small read-only `docs/data_audit.md`: inspect actual SEC records for each issuer's core tags, locate official NVIDIA disclosures, and record the market-license gate. This is a feasibility audit; production adapters, backfills and scheduled ETL remain Phase 2. If auditing fails, continue layout/control work with unavailable states and leave chart approval pending.
+3. Implement design tokens, typography, thin-rule grids, shared header, three hash-routed view shells and a methodology drawer. Avoid financial fact claims in introductory copy.
+4. Prototype company toggles, metric segments, historical-range segments, constrained portfolio controls, scenario selectors, labeled numeric/slider controls, and expandable source/formula notes. Phase 1 validates interaction state only; real financial calculations arrive in Phase 3.
+5. Provide loading, empty, missing, stale, and error presentations with no timestamp pretending to be a successful data refresh. Prefer empty chart frames; any synthetic visual fixture must carry a persistent “Illustrative UI fixture — not financial data” label and stay outside production data and research summaries.
+6. Review at approximately 375px, 768px and 1440px; check no horizontal page overflow, visible focus, keyboard control operation, touch access to chart equivalents and reduced-motion behavior. Provide a tabular/text alternative to essential chart information.
+7. Run build/typecheck and focused tests for constrained input behavior. Record visual review and known limitations. Deliver a local prototype for review; no production data refresh or public launch in this phase.
+
+Phase 1 excludes production data ingestion, historical backfills, financial analytics, final research takeaways, efficient-frontier optimization, deployment publication and new infrastructure. Stop for owner review before Phase 2.
+
+### Phase 2 and 3 numerical/data gates
+
+- Known-array simple/log returns, compounding, arithmetic mean versus CAGR; sample variance/covariance (`ddof=1`), annualization 252, beta and correlation on common valid dates.
+- Covariance symmetry and positive semidefiniteness within tolerance; weighted-return variance matches matrix variance; materially negative variance raises a data/model error.
+- Sharpe uses a consistent excess-return numerator and declared volatility denominator; zero-volatility/insufficient observations return unavailable with reasons.
+- Standalone quarters: Q1=YTD Q1, Q2=YTD Q2-Q1, Q3=YTD Q3-Q2, Q4=FY-YTD Q3; reject incompatible years, scopes and restatement bases.
+- Positive spending convention, FCF=OCF-cash CapEx, matched-period ratios, four-quarter TTM continuity, missing denominators and provenance lineage.
+- Portfolio 0–100%, sum exactly 10,000 basis points; first weight changes clamp the second if needed, third is remainder. Equal-weight comparison may use exact thirds internally. Defaults 30/30/40 are illustrative.
+- Scenario identities from a known baseline; bounds, reset, invalid inputs and sensitivity recomputation; PV explicitly represents one year's FCF discounted at year-end.
+- Provider corporate-action adjustment validated around a split and an ETF distribution using independent official event evidence. No silently missing instrument, forward-filled equity prices, or fake total-return labels.
+
+### Phase 4 release gate
+
+Every chart has units, exact dates, provenance, as-of information, source links, an accessible alternative, and qualified analytical commentary. Each page has 2–4 computed evidence-driven findings or an explicit insufficient-data statement. A failed refresh/deploy test preserves the existing published release. Check no secrets in Git/build, missing data files, invalid JSON numbers or broken routes. Verify browser behavior on mobile/desktop, keyboard access, contrast and reduced motion. README covers setup, refresh, deployment, limitations; methodology documents every formula and source mapping.
+
+Schedule away from the top of the hour, provisionally daily at 07:23 UTC, plus manual dispatch. GitHub schedules are best-effort, run from the default branch, and can be disabled for inactive public repositories; document monitoring/manual recovery and do not promise an exact refresh time. See [GitHub workflow events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+## 5. Priorities and stop conditions
+
+P0: accounting accuracy, permitted sources, provenance, meaningful interactions, self-update reliability, accessible reading, numerical tests. P1: lag exploration and sampled feasible portfolios/frontier only after verification. P2: shareable scenarios and optional visual polish.
+
+Cut P2, lag exploration, frontier, then optional metrics. Keep data lineage, validation, three research questions and honest limitations. If licensed prices cannot be obtained, propose an explicitly reduced release with Market Risk unavailable, or an institutionally permitted alternative; owner approval is required to change the required scope. Never silently switch to unauthorized data or claim that a blank risk page meets the full acceptance criteria.
+
+Phase 0 validation: inspected inputs and official documentation; no ingestion, formula implementation, build, live API credential test, reconciliation audit or deployment was performed. The next action is owner approval of Phase 1.
+
+## 6. Phase 1 implementation record
+
+Completed November 26, 2026 (America/New_York), following explicit approval of Phase 1. The owner's later request for subtle glassmorphism supersedes the earlier blanket avoidance: restrained translucency/backdrop blur is limited to segmented controls, numeric controls, help popovers, the sources dialog and Outlook results panel. The paper background, ink typography, fine rules and editorial grids remain dominant.
+
+### Completed scope
+
+- React 19 / TypeScript / Vite / Recharts project with npm lockfile, reusable components, CSS tokens, ESLint, Vitest/Testing Library and Playwright smoke tests.
+- Three hash-routed views with active navigation, document titles, route focus handling, direct-route reload support and relative assets suitable for a Pages project subpath.
+- Capital Flow: editorial question, interactive conceptual relationship diagram, company toggles, metric and period controls, two preview chart areas, accessible fixture tables, source/freshness disclosures and expandable methodology. Ratio selection shows unavailable values rather than fabricating financial calculations.
+- Market Risk: labeled chart preview, period and series controls, unavailable risk-statistics table, constrained allocation inputs with SPY remainder, reset, empty frontier area and metric explanations.
+- Outlook: illustrative Bull/Base/Bear presets, bounded sliders/numeric inputs, custom-state feedback, reset, baseline-dependent empty visualization/results and future formula explanations. No forecast functions execute.
+- Shared sources modal, provenance legend, native metric-help popovers, simulated data-state presentations, keyboard focus, reduced motion, responsive mobile/tablet/desktop grids and readable text sizing.
+- `src/fixtures/preview.ts` isolates synthetic shapes using fictional periods/arbitrary units; every preview chart visibly says “Illustrative Data — UI Preview.” No production datasets or investment conclusions exist.
+- README documents local setup, test commands, state behavior, Pages path strategy and intentionally deferred work.
+
+### Source audit and remaining gates
+
+Read-only companyfacts access was attempted for all four issuers through the web tool; all four were inaccessible through that tool. This is not evidence of an SEC outage. The available official Microsoft IR page supports a candidate PPE tag, but full per-issuer mappings, historical coverage, definition continuity and numerical reconciliations remain unverified. `docs/data_audit.md` records evidence and limitations. **Real-data chart approval remains pending.** The authorized fallback is a clearly labeled fixture/unavailable prototype; production source ingestion remains Phase 2.
+
+Market redistribution licensing, SEC/FRED/provider configuration, NVIDIA Data Center continuity and manual-verification procedure remain unresolved. GitHub remote/Pages/Actions setup also remains deferred. No paid provider, backend, database, production ingestion, financial model, refresh workflow or deployment has been introduced.
+
+### Verification
+
+- `npm run build`: production build and strict TypeScript checks pass; chart library split into its own bundle.
+- `npm run lint`: pass.
+- `npm test`: 12 tests pass, covering navigation, disclosures, selection, all-series-off recovery, methodology state, dialog controls, scenario editing/reset and allocation invariants across 14,641 sequential input pairs.
+- `npm run test:browser`: **11 passed (12.2s), clean exit** using local Chrome against the final production build. Covers each view at 375/768/1440px, no horizontal overflow, chart SVG dimensions, project-subpath reloads, actual keyboard sliders, native dialog Escape/focus restoration, help-popover dismissal, reduced motion and accessible tables. Sandbox runs passed their UI assertions but hung during Windows process cleanup; the final approved run completed cleanup successfully.
+- Screenshots are generated in ignored `artifacts/`; visual review includes the Capital Flow desktop/mobile layouts, Market Risk tablet and Outlook mobile. Browser-control connector was unavailable; Playwright uses locally installed Chrome instead.
+- Source scan found no credentials/API keys in frontend/config source; no `.env` files or production financial datasets are created. External network requests are limited to optional Google Fonts with local font fallbacks; no financial APIs are called by the prototype.
+
+Stop at Phase 1 review. Next proposed phase is validated ingestion and JSON contracts, only after owner approval; no Phase 2/3 work is authorized by completion of this prototype.
+
+## 7. Phase 2A implementation record — November 27, 2026
+
+The owner approved the visual design and specifically authorized a real SEC financial pipeline and Capital Flow integration. Historical Phase 0/1 notes above remain the record of those phases; this section supersedes their pending-source status.
+
+### Completed
+
+- Live SEC Company Facts downloads for all four issuers using a contact-bearing User-Agent supplied only in process configuration, conservative throttling, bounded retries and explicit raw caching. No contact information is stored in source code or public JSON.
+- Per-issuer actual XBRL mappings, including NVIDIA `Revenues` and `PaymentsToAcquireProductiveAssets`; exact USD amounts and original observation metadata retained.
+- Standalone duration selection and YTD/Q4 subtraction across fiscal calendars, duplicate-frame handling, latest-filing selection, strict same-concept derivation and rejection of incompatible restatement bases.
+- Calculated FCF and lineage to OCF/cash CapEx; matched-period capital-intensity/cash-coverage accounting ratios in the UI. No portfolio, risk, or forecast models.
+- A source-cited manual NVIDIA Data Center CSV from the official FY2027 recast revenue table, with eleven entries, exact fiscal dates, separate date-evidence links, publication dates and manual verification timestamps. No automated PDF extraction is claimed.
+- A single atomic, versioned `public/data/financials.json` snapshot. Schema/dataset version, coverage, warnings, source observations, normalization inputs and reconciliation evidence travel together; no separate manifest can become inconsistent. This is the minimal Phase 2A refinement of the earlier multi-file proposal.
+- Capital Flow now reads real static JSON; its preview-fixture dependency and illustrative-data controls are removed. Exact-period source tables, accessible chart tables, loading/error/empty/stale states and local company/metric/history controls are connected. Approved visual design and glass controls preserved.
+- Original-document reconciliation of one period per company, as required by Phase 2A; the broader two-period-per-company final-release gate remains open.
+- Updated README, methodology, source audit and data-source plan.
+
+### Actual coverage and remaining issues
+
+MSFT/Alphabet/META each have 20 quarter periods (2021-12-31 through 2026-09-30). NVIDIA consolidated statements have 19 (2022-01-30 through 2026-07-26). Data Center has 11 manually verified disclosures (2024-04-28 through 2026-10-25). Full audit: `docs/data_audit.md`.
+
+NVIDIA cash CapEx and FCF are null for three 2022 quarters; Alphabet revenue is null for 2023 Q4 because an incompatible tag chain is not silently spliced. NVIDIA cash investment includes intangible purchases and is labeled as a comparability exception. The Data Center disclosure is newer than the fetched SEC consolidated coverage; dates remain separate. Data Center history is shorter than the desired 3–5 years. No gap is invented or replaced with zero.
+
+### Runtime and verification
+
+The installed Python is MinGW 3.10, with no compatible pandas/NumPy wheels. Phase 2A therefore uses Python standard-library JSON/date/CSV handling, exact integer-dollar arithmetic and `unittest`, avoiding a second runtime or source compilation for a small accounting dataset. `requirements.txt` documents this scoped exception. pandas/NumPy can be introduced for later market statistics when a compatible runtime is chosen.
+
+Final verification: **17 Python tests, 19 frontend tests, and 12 Chrome browser tests pass** (final browser run: 20.4 seconds, clean exit). `python -m scripts.validate_data`, strict TypeScript/production build, and ESLint also pass. Tests include YTD/Q4, actual-period reconciliation, missing/duplicate periods, units, FCF arithmetic, stale/unavailable source handling and preservation of previously published bytes. Browser regression includes the Pages project subpath and 375/768/1440px layouts. The final desktop chart screenshot was reviewed after correcting clipped date labels; exact available windows are visible. Offline regeneration into an ignored artifact matched the published snapshot exactly except `generated_at`, including dataset version `c1357aa147de243a`. A source scan found no supplied SEC contact address or credential patterns in frontend, pipeline source or public data. The official NVIDIA PDF's text table was accessible, but its screenshot renderer was unavailable; no rendered-PDF visual verification or automated segment extraction is claimed.
+
+SEC/FRED credentials or market data are not sent to the browser. Phase 2B, Market Risk/Outlook data integration, scheduled Actions and production deployment remain deferred. Stop after this phase for review.

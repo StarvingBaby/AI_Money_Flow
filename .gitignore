@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.local
+artifacts/
+.npm-cache/
+.venv/
+.data-cache/
+__pycache__/
+.pytest_cache/
+*.pyc

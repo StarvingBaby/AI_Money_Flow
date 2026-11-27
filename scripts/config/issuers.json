@@ -1,0 +1,22 @@
+{
+  "NVDA": {"name": "NVIDIA", "cik": "0001045810", "fiscal_year_offset": 1, "metrics": {
+    "revenue": ["Revenues"],
+    "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
+    "cash_capex": ["PaymentsToAcquireProductiveAssets"]
+  }, "capex_note": "Comparability exception: NVIDIA discloses purchases related to property/equipment AND intangible assets (PaymentsToAcquireProductiveAssets). No narrower cash-PPE measure is available in recent companyfacts. Excludes separate principal payments; our simplified FCF differs from NVIDIA-defined FCF."},
+  "MSFT": {"name": "Microsoft", "cik": "0000789019", "fiscal_year_offset": 1, "metrics": {
+    "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues"],
+    "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
+    "cash_capex": ["PaymentsToAcquirePropertyPlantAndEquipment"]
+  }, "capex_note": "Cash additions to property and equipment. Excludes finance-lease principal and noncash lease additions."},
+  "GOOGL": {"name": "Alphabet", "cik": "0001652044", "fiscal_year_offset": 0, "metrics": {
+    "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues"],
+    "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
+    "cash_capex": ["PaymentsToAcquirePropertyPlantAndEquipment"]
+  }, "capex_note": "Cash purchases of property and equipment, including non-AI assets. Excludes finance-lease principal and noncash additions."},
+  "META": {"name": "Meta", "cik": "0001326801", "fiscal_year_offset": 0, "metrics": {
+    "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues"],
+    "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
+    "cash_capex": ["PaymentsToAcquirePropertyPlantAndEquipment"]
+  }, "capex_note": "Cash PPE purchases only. Meta headline CapEx and company-defined FCF also include finance-lease principal; these are different measures."}
+}
