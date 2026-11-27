@@ -100,3 +100,10 @@ Read [docs/data_audit.md](docs/data_audit.md), [docs/methodology.md](docs/method
 The approved editorial design, selective translucent controls, native sources modal/popovers, keyboard access and reduced-motion behavior are preserved. Optional Google Fonts use local Georgia/Arial fallbacks. No credentials are needed by the browser.
 
 Phase 2B, Market Risk/Outlook data integration, quantitative portfolio/forecast models and scheduled financial refresh remain deferred pending approval. Public preview deployment of the existing Phase 2A application is now authorized and configured separately.
+
+
+## Reliability gates (Phase 2A.1)
+
+Deployment installs Chrome and runs `npm run test:browser` against the production build before uploading the Pages artifact. Tests cover the repository base path, loaded assets/JSON, navigation, responsive layouts, keyboard input, data-error states and incomplete stacks. Numeric text edits commit on Enter or blur; Escape cancels an edit and empty/invalid drafts revert to the committed value.
+
+Refresh rejects conflicting newer filing evidence, incompatible Data Center definitions, malformed metadata, invalid FCF lineage, and loss of previously verified observations within retained coverage. Failure leaves the prior snapshot untouched. Only periods older than the new issuer coverage window may roll off automatically; an authoritative withdrawal needs a separately reviewed data migration. See `CODE_REVIEW.md` for resolved findings and limitations. The financial snapshot and original source timestamps are unchanged by this hardening iteration.

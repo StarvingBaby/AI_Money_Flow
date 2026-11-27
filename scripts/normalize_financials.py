@@ -130,12 +130,20 @@ def normalize_issuer(envelope, issuer, config, start_date, as_of):
             start = fiscal_start if quarter == 1 else (date.fromisoformat(previous_end) + timedelta(days=1)).isoformat() if previous_end else None
             for metric, rows in by_metric.items():
                 direct = select_latest([r for r in rows if r["period_start"] == start and r["period_end"] == end]) if start else None
+                current = select_latest([r for r in rows if r["period_start"] == fiscal_start and r["period_end"] == end])
+                prior_rows = [r for r in rows if r["period_start"] == fiscal_start and r["period_end"] == previous_end]
                 components, reason, value = [], None, None
                 if direct and 70 <= days(direct["period_start"], end) <= 110:
+                    # A newer comparative YTD must not be hidden by an older
+                    # direct quarter. Conflicting bases require source review.
+                    # A direct quarter in the latest filing remains authoritative:
+                    # separately rounded YTD tables need not subtract exactly.
+                    if current and quarter > 1 and max([current["filed_at"], *[r["filed_at"] for r in prior_rows]]) > direct["filed_at"]:
+                        implied, _, conflict = derive_quarter(current, prior_rows)
+                        if conflict or current["source_tag"] != direct["source_tag"] or implied != direct["value"]:
+                            raise DataError(f"{issuer} {end} {metric}: standalone/cumulative revision conflict; {conflict or 'reconcile filing bases before publication'}")
                     value, components = direct["value"], [direct]
                 else:
-                    current = select_latest([r for r in rows if r["period_start"] == fiscal_start and r["period_end"] == end])
-                    prior_rows = [r for r in rows if r["period_start"] == fiscal_start and r["period_end"] == previous_end]
                     if current and quarter > 1 and start:
                         value, components, reason = derive_quarter(current, prior_rows)
                     else:

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { datasetIsStale, matchedRatio, parseFinancialDataset, sourceInputs } from '../src/lib/financialData'
+import { prepareStack } from '../src/lib/chartData'
 
 const raw = JSON.parse(readFileSync('public/data/financials.json', 'utf8'))
 const data = parseFinancialDataset(raw)
@@ -33,5 +34,32 @@ describe('financial dataset boundary and accounting ratios', () => {
   it('keeps source-check staleness separate from reporting-period dates', () => {
     expect(datasetIsStale('2026-11-26T00:00:00Z', Date.parse('2026-11-27T00:00:00Z'))).toBe(false)
     expect(datasetIsStale('2026-11-26T00:00:00Z', Date.parse('2026-11-30T00:00:00Z'))).toBe(true)
+  })
+  it('rejects malformed consumed metadata and broken FCF references', () => {
+    const mutations = [
+      (d: typeof raw) => { d.source_observations[0].source_tag = {} },
+      (d: typeof raw) => { d.source_observations[0].accession = [] },
+      (d: typeof raw) => { d.source_observations[0].filed_at = '2024-02-30' },
+      (d: typeof raw) => { d.records[0].methodology_note = {} },
+      (d: typeof raw) => { d.records[0].manual_verified_at = {} },
+      (d: typeof raw) => { d.records[0].component_ids = [{}] },
+      (d: typeof raw) => { d.coverage.MSFT.capex_note = {} },
+      (d: typeof raw) => { d.warnings = [{}] },
+      (d: typeof raw) => { const fcf = d.records.find((r: { metric: string }) => r.metric === 'free_cash_flow'); fcf.component_ids = [fcf.record_id, fcf.record_id] },
+      (d: typeof raw) => { d.records.find((r: { metric: string; value: number | null }) => r.metric === 'data_center_revenue' && r.value !== null).definition_version = 'incompatible' },
+    ]
+    for (const mutate of mutations) {
+      const invalid = structuredClone(raw)
+      mutate(invalid)
+      expect(() => parseFinancialDataset(invalid)).toThrow()
+    }
+  })
+  it('withholds incomplete cohort stacks without altering original observations', () => {
+    const rows = [{ date: '2025-03-31', MSFT: 4, META: 3 }, { date: '2025-06-30', MSFT: null, META: 5 }]
+    const prepared = prepareStack(rows, ['MSFT', 'META'])
+    expect(prepared.incomplete).toEqual([{ date: '2025-06-30', missing: ['MSFT'] }])
+    expect(prepared.rows).toEqual([rows[0], { date: '2025-06-30', MSFT: null, META: null }])
+    expect(rows[1].META).toBe(5)
+    expect(prepareStack(rows, ['META']).incomplete).toEqual([])
   })
 })

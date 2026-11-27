@@ -1,4 +1,18 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const snapshot = JSON.parse(readFileSync('public/data/financials.json', 'utf8'))
+
+async function assertPublishedAssets(page: Page) {
+  const assets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(nodes => nodes.map(node => node.getAttribute(node.tagName === 'SCRIPT' ? 'src' : 'href')!))
+  expect(assets.length).toBeGreaterThan(0)
+  for (const asset of assets) {
+    expect(asset, 'asset must use the Pages repository subpath').toMatch(/^\/AI_Money_Flow\/assets\//)
+    const response = await page.request.get(asset)
+    expect(response.ok(), `asset must load: ${asset}`).toBe(true)
+    expect(response.headers()['content-type']).toMatch(asset.endsWith('.css') ? /text\/css/ : /javascript/)
+  }
+}
 
 for (const width of [375, 768, 1440]) {
   for (const route of ['capital', 'risk', 'outlook']) {
@@ -8,6 +22,7 @@ for (const width of [375, 768, 1440]) {
       await page.setViewportSize({ width, height: 1000 })
       await page.goto(`./#/${route}`)
       await expect(page.locator('h1')).toBeVisible()
+      if (route === 'capital' && width === 375) await assertPublishedAssets(page)
       await page.evaluate(() => document.fonts.ready)
       await expect(page.locator('main')).toContainText(route === 'outlook' ? 'The baseline comes first.' : route === 'risk' ? 'Illustrative Data — UI Preview' : 'Download source-traceable JSON')
       if (route === 'capital') await expect(page.locator('main')).not.toContainText('Illustrative Data — UI Preview')
@@ -83,4 +98,83 @@ test('Capital Flow reports unavailable data when JSON cannot be loaded', async (
   await page.goto('./#/capital')
   await expect(page.getByRole('alert')).toContainText('HTTP 503')
   await expect(page.locator('main')).not.toContainText('Illustrative Data — UI Preview')
+})
+
+test('malformed HTTP 200 metadata shows an error and keeps the application usable', async ({ page }) => {
+  const invalid = structuredClone(snapshot)
+  invalid.source_observations[0].source_tag = { invalid: true }
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/data/financials.json', route => route.fulfill({ json: invalid }))
+  await page.goto('./#/capital')
+  await expect(page.getByRole('alert')).toContainText('source metadata is invalid')
+  await expect(page.locator('main')).toBeVisible()
+  await page.getByRole('link', { name: 'Outlook', exact: true }).click()
+  await expect(page.locator('h1')).toHaveText('What happens next?')
+  expect(errors).toEqual([])
+})
+
+test('numeric drafts support sequential negative entry, empty text, commit and reset', async ({ page }) => {
+  await page.goto('./#/outlook')
+  const input = page.getByRole('spinbutton', { name: 'Annual revenue growth value' })
+  const range = page.getByRole('slider', { name: 'Annual revenue growth', exact: true })
+  await input.focus()
+  await input.press('Tab')
+  await expect(page.getByRole('status')).toContainText('Base assumptions')
+  await input.click()
+  await input.press('ControlOrMeta+A')
+  await input.pressSequentially('-')
+  await expect(range).toHaveValue('20')
+  await input.pressSequentially('15')
+  await expect(input).toHaveValue('-15')
+  await input.press('Enter')
+  await expect(range).toHaveValue('-15')
+  await input.fill('')
+  await expect(input).toHaveValue('')
+  await input.press('Tab')
+  await expect(input).toHaveValue('-15')
+  await input.fill('500')
+  await input.press('Tab')
+  await expect(input).toHaveValue('100')
+  await input.fill('-20')
+  await input.press('Escape')
+  await expect(input).toHaveValue('100')
+  await page.getByRole('button', { name: 'Bull', exact: true }).click()
+  await expect(input).toHaveValue('45')
+  await page.getByRole('button', { name: 'Reset to Base case' }).click()
+  await expect(input).toHaveValue('20')
+  await page.getByRole('link', { name: 'Market Risk', exact: true }).click()
+  await page.getByRole('spinbutton', { name: 'NVDA weight value' }).fill('95')
+  await page.keyboard.press('Tab')
+  await expect(page.getByTestId('allocation-total')).toHaveText('100%')
+  await expect(page.getByRole('spinbutton', { name: 'SOXX weight value' })).toHaveValue('5')
+})
+
+test('incomplete stack is labeled and retains individual reported values', async ({ page }) => {
+  const incomplete = structuredClone(snapshot)
+  const end = incomplete.coverage.MSFT.through
+  const capex = incomplete.records.find((r: { issuer: string; metric: string; period_end: string }) => r.issuer === 'MSFT' && r.metric === 'cash_capex' && r.period_end === end)
+  capex.value = null
+  capex.missing_reason = 'Unavailable in test response'
+  const fcf = incomplete.records.find((r: { issuer: string; metric: string; period_end: string }) => r.issuer === 'MSFT' && r.metric === 'free_cash_flow' && r.period_end === end)
+  fcf.value = null
+  fcf.missing_reason = 'Cash CapEx unavailable in test response'
+  await page.route('**/data/financials.json', route => route.fulfill({ json: incomplete }))
+  await page.goto('./#/capital')
+  const panel = page.locator('.chart-panel').first()
+  await expect(panel.getByRole('note')).toContainText(`${end} (missing Microsoft)`)
+  await panel.getByText('View chart values as a table').click()
+  const row = panel.getByRole('row').filter({ has: page.getByRole('rowheader', { name: end }) })
+  await expect(row.getByRole('cell').first()).toHaveText('N/A')
+  await expect(row.getByRole('cell').nth(1)).not.toHaveText('N/A')
+})
+
+test('publication asset gate detects a broken repository base path', async ({ page }) => {
+  await page.route('**/AI_Money_Flow/', async route => {
+    const response = await route.fetch()
+    const html = (await response.text()).replaceAll('/AI_Money_Flow/assets/', '/broken/assets/')
+    await route.fulfill({ response, body: html })
+  })
+  await page.goto('./')
+  await expect(assertPublishedAssets(page)).rejects.toThrow('asset must use the Pages repository subpath')
 })

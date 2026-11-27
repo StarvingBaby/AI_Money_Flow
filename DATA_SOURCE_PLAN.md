@@ -148,3 +148,12 @@ Refresh candidates are staged as one coherent dataset version; validation is all
 3. During Phase 2, configure SEC contact, FRED/provider secrets as needed; run actual fetches and filing reconciliations. API endpoint operation and coverage are not yet proven by this document.
 4. Confirm GitHub remote/Pages/Actions access before Phase 4. No backend workaround is needed.
 5. If licensed market history remains unavailable, document an incomplete Market Risk module and request a scope decision; keep official-statement and scenario work moving in their authorized phases.
+
+
+## Phase 2A.1 publication hardening
+
+Newer cumulative filing evidence cannot silently lose to an older standalone quarter. Conflicting or incompatible revision evidence aborts normalization for review. A directly reported quarter in the latest filing remains preferred over subtraction of that filing's rounded cumulative tables; no tolerance or invented correction changes source values.
+
+Python and browser consumers validate rendered metadata, dates, timestamps, and FCF parent identities. Populated Data Center disclosures must use one nonempty compatible definition version; the site reads definition and manual-verification metadata from those records. Incomplete selected-company CapEx periods have no combined stack, with explicit missing-company/date notes and unchanged individual evidence.
+
+Publication validates the previous snapshot as an archive, then rejects any previously non-null observation becoming null or disappearing at/after the new issuer coverage start. Older periods may intentionally roll off; new gaps remain explicit. A legitimate historical withdrawal requires a separately reviewed migration; there is no routine bypass flag. All checks run before atomic replacement. Phase 2A.1 does not refetch sources, alter financial JSON, introduce scheduling, or authorize market/rates/Outlook integration.

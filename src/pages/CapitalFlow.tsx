@@ -38,7 +38,10 @@ export function CapitalFlow({ financials }: { financials: FinancialState }) {
     }
     return values
   })
-  const dc = allRecords.filter(r => r.metric === 'data_center_revenue').slice(-count)
+  const dc = allRecords.filter(r => r.metric === 'data_center_revenue').sort((a, b) => a.period_end.localeCompare(b.period_end)).slice(-count)
+  const disclosures = dc.filter(r => r.value !== null)
+  const definition = [...new Set(disclosures.map(r => r.definition_version))].join(', ') || 'Unavailable'
+  const verificationDates = [...new Set(disclosures.map(r => r.manual_verified_at))].sort()
   const dcRows = dc.map(r => ({ date: r.period_end, NVIDIA: r.value === null ? null : r.value / 1e9 }))
   const nvdaEnds = [...new Set(allRecords.filter(r => r.issuer === 'NVDA' && r.metric === 'revenue').map(r => r.period_end))].sort().slice(-count)
   const cashRows: ChartRow[] = nvdaEnds.map(date => {
@@ -80,7 +83,7 @@ export function CapitalFlow({ financials }: { financials: FinancialState }) {
             <FinancialChart title="NVIDIA Data Center revenue" subtitle="Official market-platform disclosure · manually verified" rows={dcRows} series={[{ key: 'NVIDIA', label: 'Data Center', color: companyColors.NVIDIA }]} unit="$bn" />
           </div>
           <div className="source-line"><span>SEC Company Facts + NVIDIA IR · USD</span><span>Source check: {dataset.last_successful_update}</span><a href={`${import.meta.env.BASE_URL}data/financials.json`} target="_blank" rel="noreferrer">Download source-traceable JSON</a></div>
-          <Note title="Coverage, definitions & data-quality notes"><ul>{Object.entries(dataset.coverage).map(([issuer, info]) => <li key={issuer}><strong>{issuer}</strong>: {info.quarters} quarters, {info.from} through {info.through}. {info.capex_note}</li>)}</ul><p>Data Center coverage: {dc.filter(r => r.value !== null).length} verified observations in this window; {dc.find(r => r.value !== null)?.period_end ?? 'N/A'} through {dc.filter(r => r.value !== null).at(-1)?.period_end ?? 'N/A'}. Definition: FY2027 recast market-platform revenue. Manual verification: {dc.find(r => r.manual_verified_at)?.manual_verified_at ?? 'N/A'}.</p><ul>{dataset.warnings.map(note => <li key={note}>{note}</li>)}</ul><p>Missing observations remain N/A. Series keep exact quarter end dates; NVIDIA fiscal quarters are not silently aligned to calendar quarters. Stacked CapEx represents selected-company cash spending, not payments to NVIDIA.</p></Note>
+          <Note title="Coverage, definitions & data-quality notes"><ul>{Object.entries(dataset.coverage).map(([issuer, info]) => <li key={issuer}><strong>{issuer}</strong>: {info.quarters} quarters, {info.from} through {info.through}. {info.capex_note}</li>)}</ul><p>Data Center coverage: {dc.filter(r => r.value !== null).length} verified observations in this window; {dc.find(r => r.value !== null)?.period_end ?? 'N/A'} through {dc.filter(r => r.value !== null).at(-1)?.period_end ?? 'N/A'}. Definition: {definition}. Manual verification: {verificationDates.join('; ') || 'N/A'}.</p><ul>{dataset.warnings.map(note => <li key={note}>{note}</li>)}</ul><p>Missing observations remain N/A. Series keep exact quarter end dates; NVIDIA fiscal quarters are not silently aligned to calendar quarters. Stacked CapEx represents selected-company cash spending, not payments to NVIDIA.</p></Note>
           <Note title="NVIDIA cash conversion — research view"><FinancialChart title="From revenue to cash" subtitle="NVIDIA CapEx includes intangible purchases; see comparability exception" rows={cashRows} series={['revenue', 'operating_cash_flow', 'cash_capex', 'free_cash_flow'].map(key => ({ key, label: key.replaceAll('_', ' '), color: companyColors[key] }))} unit="$bn" /><p className="small-copy">Free cash flow is calculated as operating cash flow minus cash CapEx. It differs from NVIDIA’s company-defined FCF, which also subtracts separate principal payments.</p></Note>
           <Note title="Financial records & original source evidence"><FinancialEvidence data={dataset} records={evidence} /></Note>
         </>}

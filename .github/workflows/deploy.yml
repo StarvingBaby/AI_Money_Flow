@@ -56,6 +56,12 @@ jobs:
       - name: Build static application
         run: npm run build
 
+      - name: Install browser for regression tests
+        run: npx playwright install --with-deps chrome
+
+      - name: Test browser behavior at the Pages repository subpath
+        run: npm run test:browser
+
       - name: Verify packaged financial snapshot is unchanged
         run: cmp public/data/financials.json dist/data/financials.json
 

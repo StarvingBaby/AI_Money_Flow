@@ -28,6 +28,8 @@ def attach_data_center(records, path, as_of):
             raise DataError("Manual source missing unit, URL or verification time")
         manual[key] = item
     result = []
+    if len({item["definition_version"] for item in manual.values()}) > 1 or any(not item["definition_version"].strip() for item in manual.values()):
+        raise DataError("Incompatible Data Center definition versions; reconcile the full series before publication")
     bases = [row for row in records if row["issuer"] == "NVDA" and row["metric"] == "revenue"]
     matched = {(r["fiscal_year"], r["fiscal_quarter"]) for r in bases}
     for key, item in manual.items():
@@ -62,6 +64,17 @@ def publish(dataset, output, now=None, allow_stale=False):
     validate_dataset(dataset, now=now, allow_stale=allow_stale)
     content = json.dumps(dataset, ensure_ascii=False, allow_nan=False, indent=2).encode("utf-8")
     output = Path(output)
+    if output.exists():
+        previous = json.loads(output.read_text(encoding="utf-8"))
+        validate_dataset(previous, now=now, allow_stale=True)
+        candidates = {(r["issuer"], r["metric"], r["period_end"]): r for r in dataset["records"]}
+        for row in previous["records"]:
+            # Only observations before the new coverage window may roll off.
+            if row["value"] is None or row["period_end"] < dataset["coverage"][row["issuer"]]["from"]:
+                continue
+            candidate = candidates.get((row["issuer"], row["metric"], row["period_end"]))
+            if candidate is None or candidate["value"] is None:
+                raise DataError(f'Previously verified observation lost: {row["record_id"]}; source review required')
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".json.tmp")
     try:

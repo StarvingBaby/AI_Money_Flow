@@ -80,6 +80,26 @@ describe('publication shell', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('HTTP 404')
     expect(screen.queryByText('Illustrative Data — UI Preview')).not.toBeInTheDocument()
   })
+  it('shows a useful error for malformed source metadata without losing navigation', async () => {
+    const invalid = structuredClone(snapshot)
+    invalid.source_observations[0].source_tag = { invalid: true }
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => invalid })))
+    render(<App />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('source metadata is invalid')
+    expect(screen.getByRole('main')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Market Risk' })).toBeInTheDocument()
+  })
+  it('derives disclosure definitions and verification dates from the dataset', async () => {
+    const custom = structuredClone(snapshot)
+    for (const row of custom.records) if (row.metric === 'data_center_revenue' && row.value !== null) {
+      row.definition_version = 'verified-test-definition'
+      row.manual_verified_at = '2026-11-20T00:00:00Z'
+    }
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => custom })))
+    render(<App />)
+    expect(await screen.findByText(/Definition: verified-test-definition/)).toHaveTextContent('Manual verification: 2026-11-20T00:00:00Z')
+    expect(screen.queryByText(/Definition: FY2027 recast market-platform revenue/)).not.toBeInTheDocument()
+  })
   it('rejects an empty dataset and discloses a stale source check', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ ...snapshot, records: [] }) })))
     const first = render(<App />)
@@ -124,8 +144,10 @@ describe('allocation and scenario controls', () => {
     window.history.replaceState(null, '', '#/outlook')
     render(<App />)
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Annual revenue growth value' }), { target: { value: '500' } })
+    fireEvent.blur(screen.getByRole('spinbutton', { name: 'Annual revenue growth value' }))
     expect(screen.getByRole('slider', { name: 'Annual revenue growth' })).toHaveValue('100')
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Discount rate value' }), { target: { value: '-5' } })
+    fireEvent.keyDown(screen.getByRole('spinbutton', { name: 'Discount rate value' }), { key: 'Enter' })
     expect(screen.getByRole('slider', { name: 'Discount rate' })).toHaveValue('0')
   })
 })

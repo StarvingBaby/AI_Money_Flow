@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 
 export function Segments<T extends string>({ label, options, value, onChange }: {
   label: string; options: readonly T[]; value: T; onChange: (value: T) => void
@@ -24,17 +24,27 @@ export function Slider({ label, value, min, max, onChange, description, step = 1
   label: string; value: number; min: number; max: number; onChange: (value: number) => void; description?: string; step?: number
 }) {
   const id = useId()
+  const [draft, setDraft] = useState<{ baseline: number; text: string } | null>(null)
+  const inputValue = draft?.baseline === value ? draft.text : String(value)
+  const commit = () => {
+    if (!draft) return
+    const next = inputValue.trim() === '' ? NaN : Number(inputValue)
+    if (Number.isFinite(next)) {
+      const committed = Math.max(min, Math.min(max, Math.round(next / step) * step))
+      if (committed !== value) onChange(committed)
+    }
+    setDraft(null)
+  }
   return <div className="slider-field">
     <div className="slider-heading"><label htmlFor={`${id}-range`}>{label}</label>
-      <div className="number-wrap"><input id={`${id}-number`} aria-label={`${label} value`} type="number" min={min} max={max} step={step} value={value}
-        onChange={event => {
-          if (event.currentTarget.value === '') return
-          const next = event.currentTarget.valueAsNumber
-          if (Number.isFinite(next)) onChange(Math.max(min, Math.min(max, Math.round(next / step) * step)))
-        }} /><span aria-hidden="true">%</span></div></div>
+      <div className="number-wrap"><input id={`${id}-number`} aria-label={`${label} value`} type="number" min={min} max={max} step={step} value={inputValue}
+        aria-describedby={description ? `${id}-hint` : undefined}
+        onChange={event => setDraft({ baseline: value, text: event.currentTarget.value })}
+        onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') commit(); if (event.key === 'Escape') setDraft(null) }}
+        /><span aria-hidden="true">%</span></div></div>
     {description && <p id={`${id}-hint`} className="control-hint">{description}</p>}
     <input id={`${id}-range`} type="range" min={min} max={max} step={step} value={value}
-      aria-describedby={description ? `${id}-hint` : undefined} onChange={event => onChange(Number(event.currentTarget.value))} />
+      aria-describedby={description ? `${id}-hint` : undefined} onChange={event => { setDraft(null); onChange(Number(event.currentTarget.value)) }} />
     <div className="range-ends" aria-hidden="true"><span>{min}%</span><span>{max}%</span></div>
   </div>
 }

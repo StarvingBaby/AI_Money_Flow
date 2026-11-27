@@ -106,6 +106,49 @@ class NormalizationTests(unittest.TestCase):
         with self.assertRaises(DataError):
             self.normalized(data)
 
+    def test_direct_quarter_cannot_hide_newer_ytd_revision(self):
+        for cumulative in (70, 90):
+            with self.subTest(cumulative=cumulative):
+                data = fixture()
+                tag = CONFIGS["MSFT"]["metrics"]["operating_cash_flow"][0]
+                rows = data["data"]["facts"]["us-gaap"][tag]["units"]["USD"]
+                rows.append({**rows[1], "start": "2023-10-01", "val": 40})
+                rows.append({**rows[1], "val": cumulative, "filed": "2024-08-01", "accn": "revised-ytd"})
+                if cumulative == 90:
+                    with self.assertRaisesRegex(DataError, "revision conflict"):
+                        self.normalized(data)
+                else:
+                    records, _, _ = self.normalized(data)
+                    q2 = next(r for r in records if r["metric"] == "operating_cash_flow" and r["fiscal_quarter"] == "Q2")
+                    self.assertEqual((q2["value"], q2["provenance"]), (40, "reported"))
+
+    def test_newer_direct_quarter_and_matching_revised_ytd_are_accepted(self):
+        data = fixture()
+        tag = CONFIGS["MSFT"]["metrics"]["operating_cash_flow"][0]
+        rows = data["data"]["facts"]["us-gaap"][tag]["units"]["USD"]
+        rows.extend([{**rows[1], "val": 90, "filed": "2024-08-01", "accn": "new-ytd"},
+                     {**rows[1], "start": "2023-10-01", "val": 60, "filed": "2024-08-01", "accn": "new-direct"}])
+        records, _, _ = self.normalized(data)
+        self.assertEqual(next(r["value"] for r in records if r["metric"] == "operating_cash_flow" and r["fiscal_quarter"] == "Q2"), 60)
+
+    def test_latest_direct_disclosure_is_not_replaced_by_same_filing_rounded_subtraction(self):
+        data = fixture()
+        tag = CONFIGS["MSFT"]["metrics"]["revenue"][0]
+        rows = data["data"]["facts"]["us-gaap"][tag]["units"]["USD"]
+        rows.append({**rows[1], "start": "2023-10-01", "val": 119})
+        records, _, _ = self.normalized(data)
+        q2 = next(r for r in records if r["metric"] == "revenue" and r["fiscal_quarter"] == "Q2")
+        self.assertEqual((q2["value"], q2["provenance"]), (119, "reported"))
+
+    def test_direct_quarter_does_not_hide_later_prior_ytd_revision(self):
+        data = fixture()
+        tag = CONFIGS["MSFT"]["metrics"]["operating_cash_flow"][0]
+        rows = data["data"]["facts"]["us-gaap"][tag]["units"]["USD"]
+        rows.append({**rows[1], "start": "2023-10-01", "val": 40})
+        rows.append({**rows[0], "val": 35, "filed": "2024-08-01", "accn": "revised-prior"})
+        with self.assertRaisesRegex(DataError, "revision conflict"):
+            self.normalized(data)
+
 
 class SnapshotValidationTests(unittest.TestCase):
     @classmethod
@@ -139,6 +182,85 @@ class SnapshotValidationTests(unittest.TestCase):
             data = copy.deepcopy(self.snapshot)
             data["records"][0][key] = value
             with self.assertRaises(DataError): self.validate(data)
+
+    def test_malformed_rendered_metadata_is_rejected(self):
+        for group, key, value in [("source_observations", "source_tag", {}), ("source_observations", "accession", []),
+                                  ("source_observations", "filed_at", "2024-02-30"), ("records", "methodology_note", {}),
+                                  ("records", "source_document", []), ("records", "component_ids", [{}])]:
+            with self.subTest(group=group, key=key):
+                data = copy.deepcopy(self.snapshot)
+                data[group][0][key] = value
+                with self.assertRaises(DataError): self.validate(data)
+
+    def test_fcf_parent_identity_period_and_order(self):
+        for mode in ("self", "duplicate", "wrong_metric", "wrong_period", "reversed", "missing"):
+            with self.subTest(mode=mode):
+                data = copy.deepcopy(self.snapshot)
+                fcf = next(r for r in data["records"] if r["metric"] == "free_cash_flow")
+                parents = fcf["component_ids"]
+                if mode == "self": parents[0] = fcf["record_id"]
+                elif mode == "duplicate": parents[1] = parents[0]
+                elif mode == "wrong_metric": parents[0] = next(r["record_id"] for r in data["records"] if r["issuer"] == fcf["issuer"] and r["period_end"] == fcf["period_end"] and r["metric"] == "revenue")
+                elif mode == "wrong_period": parents[0] = next(r["record_id"] for r in data["records"] if r["issuer"] == fcf["issuer"] and r["period_end"] != fcf["period_end"] and r["metric"] == "operating_cash_flow")
+                elif mode == "reversed": parents.reverse()
+                else: parents[0] = "unknown"
+                with self.assertRaises(DataError): self.validate(data)
+
+    def test_publication_blocks_verified_value_loss_and_preserves_bytes(self):
+        for omission in (False, True):
+            with self.subTest(omission=omission), tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / "financials.json"
+                previous = json.dumps(self.snapshot).encode()
+                output.write_bytes(previous)
+                candidate = copy.deepcopy(self.snapshot)
+                for row in candidate["records"]:
+                    if row["issuer"] == "MSFT" and row["period_end"] == candidate["coverage"]["MSFT"]["through"] and row["metric"] in ("cash_capex", "free_cash_flow"):
+                        row.update(value=None, missing_reason="Source unavailable during refresh")
+                if omission:
+                    candidate = copy.deepcopy(self.snapshot)
+                    latest = max(r["period_end"] for r in candidate["records"] if r["metric"] == "data_center_revenue")
+                    candidate["records"] = [r for r in candidate["records"] if not (r["metric"] == "data_center_revenue" and r["period_end"] == latest)]
+                self.validate(candidate)  # Candidate-alone checks cannot detect loss.
+                with self.assertRaisesRegex(DataError, "Previously verified"):
+                    publish(candidate, output, now=self.now)
+                self.assertEqual(output.read_bytes(), previous)
+
+    def test_publication_allows_known_gaps_and_intentional_window_rolloff(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "financials.json"
+            publish(self.snapshot, output, now=self.now)
+            candidate = copy.deepcopy(self.snapshot)
+            issuer = "MSFT"
+            first = candidate["coverage"][issuer]["from"]
+            candidate["records"] = [r for r in candidate["records"] if not (r["issuer"] == issuer and r["period_end"] == first)]
+            candidate["coverage"][issuer]["quarters"] -= 1
+            candidate["coverage"][issuer]["from"] = min(r["period_end"] for r in candidate["records"] if r["issuer"] == issuer)
+            publish(candidate, output, now=self.now)
+            self.assertEqual(json.loads(output.read_text())["records"], candidate["records"])
+
+    def test_incompatible_manual_definition_is_rejected_at_both_gates(self):
+        data = copy.deepcopy(self.snapshot)
+        next(r for r in data["records"] if r["metric"] == "data_center_revenue" and r["value"] is not None)["definition_version"] = "incompatible"
+        with self.assertRaisesRegex(DataError, "definition versions"): self.validate(data)
+        with tempfile.TemporaryDirectory() as directory:
+            manual = ROOT / "data/manual/nvidia_data_center.csv"
+            with manual.open(newline="", encoding="utf-8") as stream:
+                rows = list(csv.DictReader(stream))
+            rows[0]["definition_version"] = "incompatible"
+            bad = Path(directory) / "manual.csv"
+            with bad.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+                writer.writeheader()
+                writer.writerows(rows)
+            with self.assertRaisesRegex(DataError, "definition versions"):
+                attach_data_center(self.snapshot["records"], bad, "2026-11-27")
+
+    def test_deployment_runs_browser_checks_before_artifact_upload(self):
+        workflow = (ROOT / ".github/workflows/deploy.yml").read_text()
+        self.assertLess(workflow.index("npm run build"), workflow.index("npx playwright install --with-deps chrome"))
+        self.assertLess(workflow.index("npx playwright install --with-deps chrome"), workflow.index("npm run test:browser"))
+        self.assertLess(workflow.index("npm run test:browser"), workflow.index("actions/upload-pages-artifact@"))
+        self.assertNotIn("continue-on-error", workflow)
 
     def test_fcf_arithmetic_and_source_unit_fail(self):
         data = copy.deepcopy(self.snapshot)

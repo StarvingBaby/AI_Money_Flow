@@ -11,8 +11,75 @@ CORE = {"revenue", "operating_cash_flow", "cash_capex", "free_cash_flow"}
 ISSUERS = {"NVDA", "MSFT", "GOOGL", "META"}
 
 
+def validate_metadata(dataset):
+    """Validate consumed metadata before indexing, comparing or rendering it."""
+    def text(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    def iso_date(value):
+        if not text(value) or date.fromisoformat(value).isoformat() != value:
+            raise DataError("Invalid date metadata")
+
+    def timestamp(value):
+        if not text(value) or datetime.fromisoformat(value).tzinfo is None:
+            raise DataError("Invalid timestamp metadata")
+
+    def strings(row, required, nullable=()):
+        if not isinstance(row, dict):
+            raise DataError("Invalid metadata object")
+        for key in required:
+            if not text(row.get(key)):
+                raise DataError(f"Invalid metadata: {key}")
+        for key in nullable:
+            if row.get(key) is not None and not text(row[key]):
+                raise DataError(f"Invalid metadata: {key}")
+
+    try:
+        strings(dataset, ("dataset_version", "as_of", "generated_at", "last_successful_update"))
+        iso_date(dataset["as_of"])
+        for key in ("generated_at", "last_successful_update"):
+            timestamp(dataset[key])
+        if not isinstance(dataset.get("warnings"), list) or not all(text(v) for v in dataset["warnings"]):
+            raise DataError("Invalid warnings metadata")
+        for issuer in ISSUERS:
+            coverage = dataset["coverage"][issuer]
+            strings(coverage, ("from", "through", "capex_note"))
+            iso_date(coverage["from"])
+            iso_date(coverage["through"])
+            if type(coverage["quarters"]) is not int or not isinstance(coverage["concepts"], dict) or any(not isinstance(v, list) or not all(text(tag) for tag in v) for v in coverage["concepts"].values()):
+                raise DataError("Invalid coverage metadata")
+        for row in dataset["records"]:
+            strings(row, ("record_id", "issuer", "metric", "period_end", "fiscal_quarter", "source_url", "provenance", "methodology_note", "retrieved_at"),
+                    ("source_tag", "source_document", "missing_reason", "definition_version", "source_locator"))
+            if row["metric"] not in CORE | {"data_center_revenue"} or row["provenance"] not in ("reported", "calculated") or type(row["fiscal_year"]) is not int or row["fiscal_quarter"] not in ("Q1", "Q2", "Q3", "Q4"):
+                raise DataError("Invalid record metadata")
+            iso_date(row["period_end"])
+            for key in ("period_start", "filed_at", "published_at"):
+                if row.get(key) is not None:
+                    iso_date(row[key])
+            timestamp(row["retrieved_at"])
+            if row.get("manual_verified_at") is not None:
+                timestamp(row["manual_verified_at"])
+            if row.get("period_source_url") is not None and (not text(row["period_source_url"]) or not row["period_source_url"].startswith("https://")):
+                raise DataError("Invalid period source URL")
+            if not isinstance(row["component_ids"], list) or not all(text(v) for v in row["component_ids"]):
+                raise DataError("Invalid component metadata")
+        for source in dataset["source_observations"]:
+            strings(source, ("record_id", "issuer", "metric", "source_tag", "source_label", "filed_at", "accession", "form", "source_url", "retrieved_at"))
+            if source["issuer"] not in ISSUERS or source["metric"] not in CORE - {"free_cash_flow"} or type(source["value"]) is not int or not source["source_url"].startswith("https://www.sec.gov/Archives/"):
+                raise DataError("Invalid source metadata")
+            for key in ("period_start", "period_end", "filed_at"):
+                iso_date(source[key])
+            timestamp(source["retrieved_at"])
+            if not isinstance(source["original"], dict) or type(source["original"].get("val")) is not int or (source["original"].get("start"), source["original"].get("end")) != (source["period_start"], source["period_end"]):
+                raise DataError("Invalid original source metadata")
+    except (KeyError, TypeError, ValueError) as error:
+        raise DataError(f"Financial metadata failed validation: {error}") from error
+
+
 def validate_dataset(dataset, now=None, allow_stale=False, min_quarters=12):
     now = now or datetime.now(timezone.utc)
+    validate_metadata(dataset)
     if dataset.get("schema_version") != 1 or not dataset.get("records"):
         raise DataError("Missing or unsupported financial dataset")
     retrieved = datetime.fromisoformat(dataset["last_successful_update"])
@@ -62,10 +129,17 @@ def validate_dataset(dataset, now=None, allow_stale=False, min_quarters=12):
         if row["metric"] == "data_center_revenue" and value is not None:
             if row["issuer"] != "NVDA" or row["provenance"] != "reported" or row.get("original_reported_unit") != "USD_millions" or row.get("original_reported_value", -1) * 1_000_000 != value or not row.get("manual_verified_at") or not row.get("source_locator"):
                 raise DataError("Invalid manual Data Center provenance/units")
+            if not row.get("definition_version"):
+                raise DataError("Missing Data Center definition version")
         if row["metric"] in CORE:
             periods[row["issuer"]].setdefault(row["period_end"], {})[row["metric"]] = row
     if set(periods) != ISSUERS:
         raise DataError("Missing issuer series")
+    if set(lookup) & set(source_lookup):
+        raise DataError("Source and normalized IDs must be disjoint")
+    definitions = {r["definition_version"] for r in records if r["metric"] == "data_center_revenue" and r["value"] is not None}
+    if len(definitions) > 1:
+        raise DataError("Incompatible Data Center definition versions")
     for issuer, by_end in periods.items():
         declared = dataset.get("coverage", {}).get(issuer, {})
         if (declared.get("quarters"), declared.get("from"), declared.get("through")) != (len(by_end), min(by_end), max(by_end)):
@@ -97,15 +171,17 @@ def validate_dataset(dataset, now=None, allow_stale=False, min_quarters=12):
         if valid_quarters < min_quarters:
             raise DataError(f"{issuer}: insufficient complete quarters")
     for row in records:
-        if row["value"] is None:
-            continue
         components = row.get("component_ids", [])
         if row["metric"] == "free_cash_flow":
-            if len(components) != 2 or not all(key in lookup for key in components):
+            if len(components) != 2 or len(set(components)) != 2 or row["record_id"] in components or not all(key in lookup for key in components):
                 raise DataError("Broken FCF lineage")
+            if [lookup[key]["metric"] for key in components] != ["operating_cash_flow", "cash_capex"]:
+                raise DataError("FCF parents must be OCF then cash CapEx")
             if any((lookup[key]["issuer"], lookup[key]["period_start"], lookup[key]["period_end"]) != (row["issuer"], row["period_start"], row["period_end"]) for key in components):
                 raise DataError("FCF components have incompatible periods")
         elif row["metric"] != "data_center_revenue":
+            if row["value"] is None:
+                continue
             if not components or not all(key in source_lookup for key in components):
                 raise DataError("Broken raw-source lineage")
             sources = [source_lookup[key] for key in components]

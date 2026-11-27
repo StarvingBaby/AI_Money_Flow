@@ -24,6 +24,8 @@ export interface FinancialRecord {
   manual_verified_at?: string | null
   period_source_url?: string | null
   published_at?: string | null
+  definition_version?: string | null
+  source_locator?: string | null
 }
 export interface SourceObservation {
   record_id: string

@@ -1,6 +1,6 @@
 # AI Money Flow — Implementation Plan
 
-Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 2A SEC financial integration implemented. Phase 2B and Phase 3 remain pending approval.**
+Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 2A SEC integration and Phase 2A.1 reliability hardening implemented. Phase 2B and Phase 3 remain pending approval.**
 
 ## 1. Inspection and scope decisions
 
@@ -208,3 +208,26 @@ The owner separately authorized GitHub Pages deployment of the existing Phase 2A
 Vite base is explicitly `/AI_Money_Flow/`, matching the actual repository. Existing hash routes and BASE_URL-prefixed JSON requests/download links work beneath that path. Expected URL: `https://starvingbaby.github.io/AI_Money_Flow/`. README documents deployment, settings, recovery, permissions and repository-renaming considerations.
 
 Pre-push verification passed: production build/typecheck, lint, 19 frontend tests, 17 Python tests, financial-data validation, workflow YAML/permission/action-reference checks, byte-identical packaged JSON, and 12 browser checks at the repository subpath (375/768/1440px, direct-route reloads, charts, JSON and error states). No design or financial-data changes are included in this deployment configuration.
+
+
+## 9. Phase 2A.1 ? Reliability hardening (November 27, 2026)
+
+The owner approved fixes for all eight CODE_REVIEW findings and a commit/push after successful checks. The static architecture, Swiss Financial Editorial styling, glass interactions, Pages base path and existing financial observations are preserved.
+
+Completed:
+
+- Compare newer cumulative revisions against older direct quarters; reject conflicts rather than silently selecting an obsolete value. Retain latest-filing direct disclosures over same-filing rounded subtraction.
+- Validate rendered metadata and financial references at Python and browser boundaries; malformed JSON retains the useful data-error state and navigation.
+- Require exactly one OCF and one cash CapEx parent for all FCF records, with distinct IDs, matching periods and disjoint raw-source IDs.
+- Reject publication that loses verified values/records within retained coverage before writing; permit explicit older-window rolloff and already documented gaps.
+- Require compatible populated Data Center definition versions at CSV, dataset and frontend gates; derive UI disclosure metadata from actual observations.
+- Support numeric input drafts, sequential negative entry, Enter/blur commit, Escape cancel, clamping and deterministic resets without altering unedited presets.
+- Withhold incomplete cohort stacks, explicitly identify missing companies/dates, and preserve individual reported values in the accessible table.
+- Install Chrome and run the browser regression suite in deployment CI before artifact upload; assert JS/CSS repository paths and MIME types, including a broken-base negative probe.
+
+Regression cases cover each finding. Verification results and unchanged-snapshot evidence are recorded at completion below. No source correction, ingestion, financial modeling, scheduled refresh or Phase 2B/3 feature is included. Final-PRD gaps (market licensing/models, second reconciliation per issuer, longer compatible Data Center history, computed research findings and scheduling) remain open.
+
+
+Phase 2A.1 final local verification: **27 Python tests, 23 frontend tests, and 16 Chrome browser checks passed**. ESLint, strict TypeScript/production build, financial-data validation and diff whitespace checks passed. The browser suite covers 375/768/1440px layouts and deliberately verifies rejection of a broken asset base path. No credential patterns or forbidden tracked dependency/build/environment artifacts were found in the changed-file scan.
+
+Offline replay of the exact SEC caches reproduced every normalized record, original source observation, and dataset version `c1357aa147de243a`. `public/data/financials.json` is byte-identical to commit `d198342` and `dist/data/financials.json`; SHA-256: `c90656edbba224b407e45dd314ba1daf423b47bff348a86f6e449632d78b7f22`. No financial value, source timestamp, styling file, routing rule or Vite base path changed. CI execution will be checked after the authorized push; these counts describe local verification.
