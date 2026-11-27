@@ -3,9 +3,10 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  // Relative assets support both root hosting and a GitHub Pages project path.
-  // Navigation uses hashes, so refresh never requests a nested server route.
-  base: './',
+  // origin: github.com/StarvingBaby/AI_Money_Flow. Hash navigation keeps
+  // direct links and reloads on the repository's Pages index document.
+  // BASE_URL also prefixes static financial JSON requests/download links.
+  base: '/AI_Money_Flow/',
   build: { rollupOptions: { output: { manualChunks: { charts: ['recharts'] } } } },
   test: {
     include: ['tests/**/*.test.{ts,tsx}'],

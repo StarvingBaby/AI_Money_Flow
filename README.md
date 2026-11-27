@@ -20,7 +20,29 @@ npm run build
 npm run test:browser
 ```
 
-Browser tests use locally installed Google Chrome and the built app under `/AI_Money_Flow/`. They start/stop their own preview server, test all views at 375/768/1440px and write screenshots to ignored `artifacts/`. Build before rerunning browser tests after changes. Hash routing and relative assets support a future GitHub Pages project path. No deployment workflow is included yet.
+Browser tests use locally installed Google Chrome and the built app under `/AI_Money_Flow/`. They start/stop their own preview server, test all views at 375/768/1440px and write screenshots to ignored `artifacts/`. Build before rerunning browser tests after changes. Vite uses `/AI_Money_Flow/` for the actual repository's Pages project path. The local dev/preview URL includes that same subpath.
+
+## GitHub Pages public preview
+
+Repository: `https://github.com/StarvingBaby/AI_Money_Flow`, deployment branch: **master**. Expected public URL:
+
+**https://starvingbaby.github.io/AI_Money_Flow/**
+
+One-time repository setup:
+
+1. In **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source.
+2. In **Settings → Actions → General**, enable Actions and permit the official `actions/*` actions used by this workflow. Organization policy must permit Pages deployments and OIDC tokens.
+3. If the `github-pages` environment restricts deployment branches or requires reviewers, allow `master` and approve deployments as required. If Pages is unavailable for the repository's visibility/plan, resolve that in GitHub before deploying; this workflow does not change repository visibility.
+
+Push to `origin/master` to run `.github/workflows/deploy.yml`, or open **Actions → Deploy public preview to GitHub Pages → Run workflow** and select `master`. The workflow installs dependencies with `npm ci`, runs Python accounting tests and snapshot validation, runs frontend tests/lint/typecheck/build, checks that packaged financial JSON matches the supplied snapshot byte-for-byte, uploads only `dist/`, then deploys through the `github-pages` environment. The deployed URL is recorded on the deployment job.
+
+Build jobs receive `contents: read`; only the deployment job receives `pages: write` and `id-token: write`. No personal access token, SEC contact, financial API key, or backend is required by the workflow. `dist/`, `node_modules/`, `.env*`, caches and screenshots remain ignored; the workflow uploads a build artifact rather than committing generated assets.
+
+Hash links `#/capital`, `#/risk` and `#/outlook` work on direct load and refresh because Pages serves the same index document. JavaScript/CSS use Vite's `/AI_Money_Flow/` base, and financial JSON fetches/downloads use `import.meta.env.BASE_URL`. For a repository rename, update `vite.config.ts`, the browser-test subpath in `playwright.config.ts`, and the documented public URL together.
+
+This is a public preview of the existing Phase 2A snapshot. CI uses `--allow-stale` for archived-data validation so deploying a previously approved snapshot does not require a new SEC extraction; it still checks arithmetic, units, periods, provenance and reconciliations. No timestamps are changed. The site displays original reporting/check dates and flags overdue source checks. Automatic financial refresh remains deferred. Market Risk and Outlook remain explicitly labeled prototypes.
+
+To retry a failed deployment, fix the reported error/settings and rerun the workflow. A failed build does not invoke deployment. A new successful push replaces the preview; an earlier version can be restored through a reviewed revert commit and redeployment. Do not force push.
 
 ## Reproduce the financial dataset
 
@@ -77,4 +99,4 @@ Read [docs/data_audit.md](docs/data_audit.md), [docs/methodology.md](docs/method
 
 The approved editorial design, selective translucent controls, native sources modal/popovers, keyboard access and reduced-motion behavior are preserved. Optional Google Fonts use local Georgia/Arial fallbacks. No credentials are needed by the browser.
 
-Phase 2B, Market Risk/Outlook data integration, quantitative portfolio/forecast models, scheduled workflows and public deployment remain deferred pending approval.
+Phase 2B, Market Risk/Outlook data integration, quantitative portfolio/forecast models and scheduled financial refresh remain deferred pending approval. Public preview deployment of the existing Phase 2A application is now authorized and configured separately.
