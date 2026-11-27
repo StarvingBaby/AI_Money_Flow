@@ -1,6 +1,6 @@
 # AI Money Flow — Implementation Plan
 
-Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 2A SEC integration and Phase 2A.1 reliability hardening implemented. Phase 2B and Phase 3 remain pending approval.**
+Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 2A/2A.1 complete; Phase 2B.1 rates and market-data foundation implemented. Production equity ingestion, remaining Phase 2B and Phase 3 await approval and verified licensing.**
 
 ## 1. Inspection and scope decisions
 
@@ -231,3 +231,22 @@ Regression cases cover each finding. Verification results and unchanged-snapshot
 Phase 2A.1 final local verification: **27 Python tests, 23 frontend tests, and 16 Chrome browser checks passed**. ESLint, strict TypeScript/production build, financial-data validation and diff whitespace checks passed. The browser suite covers 375/768/1440px layouts and deliberately verifies rejection of a broken asset base path. No credential patterns or forbidden tracked dependency/build/environment artifacts were found in the changed-file scan.
 
 Offline replay of the exact SEC caches reproduced every normalized record, original source observation, and dataset version `c1357aa147de243a`. `public/data/financials.json` is byte-identical to commit `d198342` and `dist/data/financials.json`; SHA-256: `c90656edbba224b407e45dd314ba1daf423b47bff348a86f6e449632d78b7f22`. No financial value, source timestamp, styling file, routing rule or Vite base path changed. CI execution will be checked after the authorized push; these counts describe local verification.
+
+## 10. Phase 2B.1 — Rates pipeline and market-data feasibility
+
+Authorized November 27, 2026: FRED DGS3MO ingestion, source/rights investigation, future market-data contracts, fixtures, tests and documentation only. No production equity ingestion, research model, UI redesign, scheduled refresh, new infrastructure or purchase is authorized.
+
+Milestones completed:
+
+1. Verify official DGS3MO source, units/basis and series-specific citation/rights; implement keyless CSV and optional environment-key API transport with bounded retries, source checksums and safe error messages.
+2. Normalize raw annual quotes and missing markers to an explicit calendar without interpolation. Validate metadata, dates, units, range, freshness and original values; atomically publish separately from financials, rejecting loss/rollback of known observations. Default history is three years plus an initial buffer. Offline replay is explicit and age-preserving.
+3. Produce `public/data/rates.json`: request 2023-11-20 to 2026-11-27, **752 reported quotes**, 35 source-missing markers and 317 absent source dates. Latest quote: 2026-11-24; version `bf86cbfaaa80bfef`. The initial live download used curl because local MinGW urllib reads timed out. API transport is simulated-test verified but live unverified without a key.
+4. Define matching Python/TypeScript rates and future price/adjustment/source/rights contracts, with Python release gates and a dormant TypeScript price validator. Shared synthetic fixtures remain exclusively under `tests/fixtures/`; their publication as real equity data is rejected.
+5. Compare Tiingo, Alpha Vantage, EODHD and institutional licensing using official documentation. Record technical coverage assumptions, adjusted-price methodology, costs/limits, licensing distinctions and unresolved attribution/export rights in `docs/MARKET_DATA_FEASIBILITY.md`. No account, subscription, provider contact or equity-price fetch occurred.
+6. Add archived rates validation and byte-identical packaging checks to the existing deployment gate; deployment still performs no ingestion. No scheduled rates workflow or frontend rates consumer is introduced.
+
+Acceptance: source-traceable real rates; missing dates remain null; source failures/invalid candidates preserve prior output; fixture/rights/action/gap tests pass; all existing checks pass; financial JSON and frontend design unchanged. Verification results are appended after the final run.
+
+Remaining gates: written public chart, downloadable JSON and derived-series rights; authenticated NVDA/SOXX/SPY coverage and corporate-action reconciliation; actual exchange-session calendar; a runtime rates boundary before future UI consumption; daily-rate alignment/conversion tests in the approved model phase; separate approval for scheduling, production equity ingestion and quantitative models. FRED CSV export schema stability and local urllib TLS behavior are documented operational limits. Stop after Phase 2B.1 for owner review; no commit/push or deployment is performed in this iteration.
+
+Final Phase 2B.1 verification: **43 Python tests, 26 frontend tests and 16 Chrome browser checks pass**. ESLint, TypeScript/production build, financial validation, rates validation and whitespace checks pass. Offline rates replay matches observations, source metadata and content version; only `generated_at` differs. Both financial/rates JSON files are packaged byte-for-byte in `dist/`. Financial JSON is unchanged against approved HEAD, SHA-256 `c90656edbba224b407e45dd314ba1daf423b47bff348a86f6e449632d78b7f22`. Frontend JS/CSS asset hashes remain unchanged. The public-file scan found no credential-bearing request URLs or secret patterns, and runtime source imports no test fixtures. GitHub-hosted execution of the updated workflow and live authenticated FRED API transport are not verified in this local-only iteration.

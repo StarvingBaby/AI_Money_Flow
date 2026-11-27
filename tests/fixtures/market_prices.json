@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "kind": "equity_prices",
+  "purpose": "illustrative_fixture",
+  "dataset_version": "synthetic-contract-v1",
+  "as_of": "2025-01-08",
+  "tickers": [
+    "NVDA",
+    "SOXX",
+    "SPY"
+  ],
+  "calendar_source_url": "https://example.invalid/synthetic-calendar",
+  "expected_sessions": [
+    "2025-01-06",
+    "2025-01-07",
+    "2025-01-08"
+  ],
+  "source": {
+    "source_id": "synthetic-fixture",
+    "provider": "Illustrative test fixture - not financial data",
+    "source_url": "https://example.invalid/fixture",
+    "retrieved_at": "2025-01-09T00:00:00Z",
+    "attribution": "Invented fixture data; not real prices",
+    "rights": {
+      "status": "fixture_only",
+      "evidence_url": "https://example.invalid/fixture-rights",
+      "reviewed_at": "2025-01-09T00:00:00Z",
+      "public_display": false,
+      "downloadable_json": false,
+      "derived_series": false
+    }
+  },
+  "adjustment": {
+    "version": "synthetic-v1",
+    "kind": "split_and_dividend_adjusted",
+    "methodology_url": "https://example.invalid/synthetic-method",
+    "description": "Invented split and dividend-adjusted proxy; no empirical or investment meaning",
+    "anchor_date": "2025-01-08",
+    "dividend_reinvestment": "provider_adjusted_proxy"
+  },
+  "observations": [
+    {
+      "ticker": "NVDA",
+      "session_date": "2025-01-06",
+      "currency": "USD",
+      "raw_close": 100,
+      "adjusted_close": 50,
+      "split_ratio": 1,
+      "dividend_cash": 0,
+      "missing_reason": null,
+      "source_id": "synthetic-fixture"
+    },
+    {
+      "ticker": "NVDA",
+      "session_date": "2025-01-07",
+      "currency": "USD",
+      "raw_close": 50,
+      "adjusted_close": 50,
+      "split_ratio": 2,
+      "dividend_cash": 0,
+      "missing_reason": null,
+      "source_id": "synthetic-fixture"
+    },
+    {
+      "ticker": "NVDA",
+      "session_date": "2025-01-08",
+      "currency": "USD",
+      "raw_close": 50,
+      "adjusted_close": 50,
+      "split_ratio": 1,
+      "dividend_cash": 0,
+      "missing_reason": null,
+      "source_id": "synthetic-fixture"
+    },
+    {
+      "ticker": "SOXX",
+      "session_date": "2025-01-06",
+      "currency": "USD",
+      "raw_close": 100,
+      "adjusted_close": 99,
+      "split_ratio": 1,
+      "dividend_cash": 0,
+      "missing_reason": null,
+      "source_id": "synthetic-fixture"
+    },
+    {
+      "ticker": "SOXX",
+      "session_date": "2025-01-07",
+      "currency": "USD",
+      "raw_close": 100,
+      "adjusted_close": 99,
+      "split_ratio": 1,
+      "dividend_cash": 0,
+      "missing_reason": null,
+      "source_id": "synthetic-fixture"
+    },
+    {
+      "ticker": "SOXX",
+      "session_date": "2025-01-08",
+      "currency": "USD",
+      "raw_close": 100,
+      "adjusted_close": 99,
+      "split_ratio": 1,
+      "dividend_cash": 0,
+      "missing_reason": null,
+      "source_id": "synthetic-fixture"
+    },
+    {
+      "ticker": "SPY",
+      "session_date": "2025-01-06",
+      "currency": "USD",
+      "raw_close": 100,
+      "adjusted_close": 99,
+      "split_ratio": 1,
+      "dividend_cash": 0,
+      "missing_reason": null,
+      "source_id": "synthetic-fixture"
+    },
+    {
+      "ticker": "SPY",
+      "session_date": "2025-01-07",
+      "currency": "USD",
+      "raw_close": 100,
+      "adjusted_close": 99,
+      "split_ratio": 1,
+      "dividend_cash": 0,
+      "missing_reason": null,
+      "source_id": "synthetic-fixture"
+    },
+    {
+      "ticker": "SPY",
+      "session_date": "2025-01-08",
+      "currency": "USD",
+      "raw_close": 100,
+      "adjusted_close": 99,
+      "split_ratio": 1,
+      "dividend_cash": 1,
+      "missing_reason": null,
+      "source_id": "synthetic-fixture"
+    }
+  ],
+  "corporate_actions": [
+    {
+      "ticker": "NVDA",
+      "ex_date": "2025-01-07",
+      "kind": "split",
+      "value": 2,
+      "source_url": "https://example.invalid/synthetic-split"
+    },
+    {
+      "ticker": "SPY",
+      "ex_date": "2025-01-08",
+      "kind": "cash_distribution",
+      "value": 1,
+      "source_url": "https://example.invalid/synthetic-dividend"
+    }
+  ]
+}

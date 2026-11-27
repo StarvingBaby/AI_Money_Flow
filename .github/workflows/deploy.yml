@@ -47,6 +47,9 @@ jobs:
       - name: Validate included financial snapshot
         run: python -m scripts.validate_data --allow-stale
 
+      - name: Validate included risk-free rates snapshot
+        run: python -m scripts.validate_rates --allow-stale
+
       - name: Lint
         run: npm run lint
 
@@ -63,7 +66,9 @@ jobs:
         run: npm run test:browser
 
       - name: Verify packaged financial snapshot is unchanged
-        run: cmp public/data/financials.json dist/data/financials.json
+        run: |
+          cmp public/data/financials.json dist/data/financials.json
+          cmp public/data/rates.json dist/data/rates.json
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5

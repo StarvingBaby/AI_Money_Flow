@@ -107,3 +107,22 @@ Phase 2B, Market Risk/Outlook data integration, quantitative portfolio/forecast 
 Deployment installs Chrome and runs `npm run test:browser` against the production build before uploading the Pages artifact. Tests cover the repository base path, loaded assets/JSON, navigation, responsive layouts, keyboard input, data-error states and incomplete stacks. Numeric text edits commit on Enter or blur; Escape cancels an edit and empty/invalid drafts revert to the committed value.
 
 Refresh rejects conflicting newer filing evidence, incompatible Data Center definitions, malformed metadata, invalid FCF lineage, and loss of previously verified observations within retained coverage. Failure leaves the prior snapshot untouched. Only periods older than the new issuer coverage window may roll off automatically; an authoritative withdrawal needs a separately reviewed data migration. See `CODE_REVIEW.md` for resolved findings and limitations. The financial snapshot and original source timestamps are unchanged by this hardening iteration.
+
+## Risk-free data foundation (Phase 2B.1)
+
+Official FRED DGS3MO annual yield quotes are in `public/data/rates.json`, separate from Capital Flow's unchanged `financials.json`. The initial requested window is 2023-11-20 through 2026-11-27; 752 quotes are available through 2026-11-24. Missing source dates and markers remain null. The Market Risk UI is intentionally unchanged; no daily conversion, Sharpe ratio, equity ingestion or portfolio model runs yet.
+
+```sh
+# Default: official keyless FRED CSV, three years plus a calendar buffer
+python -m scripts.refresh_rates
+# Local MinGW urllib TLS requests timed out; this explicit CSV alternative worked
+python -m scripts.refresh_rates --start 2023-11-20 --end 2026-11-27 --http-client curl
+# Reproduce the same cached request, keeping original source timestamps
+python -m scripts.refresh_rates --offline --start 2023-11-20 --end 2026-11-27 --output artifacts/rates-replay.json
+python -m scripts.validate_rates
+python -m unittest discover -s tests/python -v
+```
+
+Optional API transport: `python -m scripts.refresh_rates --transport api`. Set `FRED_API_KEY` only in your process environment (or an eventual Actions secret of that name); never use a `VITE_` variable, put a key in a command argument, or commit an environment file. No credential is required for CSV. API responses/retries/redaction are unit-tested; live authenticated API access is unverified. `--offline` requires the same cached window and a source check no older than 72 hours. To audit an archive, use `python -m scripts.validate_rates --allow-stale`; that does not refresh it. CI validates the included rates archive and verifies byte-identical packaging without network ingestion or secrets.
+
+See [rates methodology](docs/rates-methodology.md), [market/rates contracts](docs/market-data-contract.md), and [market-data licensing investigation](docs/MARKET_DATA_FEASIBILITY.md). Equity licensing remains blocked: advertised display plans do not prove downloadable JSON or derived-return redistribution rights. Seek a university entitlement with explicit public export permission or a scoped Tiingo academic quote/waiver before approving ingestion. Fixtures are synthetic test inputs outside `public/`; they are not financial observations. Scheduled refresh and actual Market Risk integration remain later work.
