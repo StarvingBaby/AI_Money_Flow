@@ -50,3 +50,7 @@ Sources and retrieval metadata must remain fresh within 72 hours for new publica
 Candidates are serialized to a sibling temporary file only after validation, then atomically replace the single `financials.json` snapshot. Schema version and content-derived dataset version travel with the same file, preventing a metadata/data mismatch. Failed ingestion or validation preserves the previous published bytes. SEC contact information stays in process configuration and is not exported.
 
 No Market Risk or Outlook dataset/model, automated refresh schedule, backend, database, authentication or production deployment is introduced in Phase 2A.
+
+## Phase 3A Outlook extension
+
+The later, separately authorized Outlook model reads these same historical records without changing them. See [Outlook methodology](outlook-methodology.md) for four-quarter TTM validation, the TTM/4 run-rate starting point, annual-to-quarterly growth and discount conversion, quarter-end cash-flow PV and sensitivity. The owner's Phase 3A request supersedes the earlier PRD's single year-end cash-flow approximation. Historical source/CapEx limitations above remain applicable; newer Data Center figures are excluded from the consolidated baseline. The model's four-quarter FCF PV is not enterprise value or equity value.

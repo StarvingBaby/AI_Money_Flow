@@ -112,6 +112,33 @@ describe('publication shell', () => {
 })
 
 describe('allocation and scenario controls', () => {
+  it('updates calculated outputs without another data fetch, and restores Base results', async () => {
+    window.history.replaceState(null, '', '#/outlook')
+    const user = userEvent.setup()
+    render(<App />)
+    const revenue = await screen.findByLabelText('Projected Revenue')
+    const original = revenue.textContent
+    const fetches = vi.mocked(fetch).mock.calls.length
+    await user.click(screen.getByRole('button', { name: 'Bull' }))
+    expect(revenue.textContent).not.toBe(original)
+    const pv = screen.getByLabelText('Projected Present value of FCF').textContent
+    fireEvent.change(screen.getByRole('slider', { name: 'Discount rate' }), { target: { value: '30' } })
+    expect(screen.getByLabelText('Projected Present value of FCF').textContent).not.toBe(pv)
+    await user.click(screen.getByRole('button', { name: 'Reset to Base case' }))
+    expect(revenue.textContent).toBe(original)
+    expect(vi.mocked(fetch).mock.calls.length).toBe(fetches)
+    expect(screen.getByLabelText('Historical FCF margin')).toHaveTextContent('%')
+  })
+  it('withholds calculations when four valid quarters cannot be assembled', async () => {
+    window.history.replaceState(null, '', '#/outlook')
+    const invalid = structuredClone(snapshot)
+    for (const row of invalid.records) if (row.issuer === 'NVDA' && row.metric === 'cash_capex') { row.value = null; row.missing_reason = 'Source unavailable' }
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => invalid })))
+    render(<App />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('No complete four-quarter NVIDIA baseline')
+    expect(screen.getByLabelText('Present value of FCF unavailable')).toHaveTextContent('—')
+    expect(screen.queryByLabelText('Projected Revenue')).not.toBeInTheDocument()
+  })
   it('maintains 100% and resets the allocation', async () => {
     window.history.replaceState(null, '', '#/risk')
     const user = userEvent.setup()
@@ -133,7 +160,7 @@ describe('allocation and scenario controls', () => {
     fireEvent.change(screen.getByRole('slider', { name: 'Discount rate' }), { target: { value: '18' } })
     expect(screen.getByRole('status')).toHaveTextContent('Custom assumptions')
     expect(screen.getByRole('status')).toHaveTextContent('Discount rate 18%')
-    expect(screen.getByLabelText('Present value of FCF unavailable')).toHaveTextContent('—')
+    expect(await screen.findByLabelText('Projected Present value of FCF')).toHaveTextContent('$')
     await user.click(screen.getByRole('button', { name: 'Reset to Base case' }))
     expect(screen.getByRole('slider', { name: 'Annual revenue growth' })).toHaveValue('20')
     expect(screen.getByRole('slider', { name: 'Free cash flow margin' })).toHaveValue('40')

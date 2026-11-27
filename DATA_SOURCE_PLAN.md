@@ -1,6 +1,6 @@
 # AI Money Flow — Data Source Plan
 
-Planning date: November 26, 2026. Updated November 27, 2026 after Phase 2B.1. **SEC/Capital Flow and the separate DGS3MO rates pipeline are implemented. Production equity prices, Market Risk UI data integration, models and Outlook integration remain deferred.** Historical planning sections retain candidate policies; actual implementation records and linked audits supersede their status statements. Reference-image numbers are excluded entirely.
+Planning date: November 26, 2026. Updated November 27, 2026 after Phase 3A. **SEC/Capital Flow, the separate DGS3MO pipeline and NVIDIA Outlook scenarios are implemented. Production equity prices and Market Risk models/integration remain deferred.** Historical planning sections retain candidate policies; actual implementation records and linked audits supersede their status statements. Reference-image numbers are excluded entirely.
 
 ## Phase 2A actual source record
 
@@ -168,3 +168,9 @@ Publication validates the previous snapshot as an archive, then rejects any prev
 - `docs/MARKET_DATA_FEASIBILITY.md` records current official Tiingo/Alpha Vantage/EODHD findings. No complete public JSON/derived-series license is verified. Prefer a university entitlement with explicit export rights, or request a scoped Tiingo academic redistribution quote/waiver. Display rights alone are insufficient; provider costs and public archival/termination conditions require written agreement review before ingestion.
 
 See `docs/market-data-contract.md` for exact contracts and testing boundaries. Capital Flow data is unchanged. No backend, database, paid account, price adapter, model or new hosting provider was introduced.
+
+## Phase 3A Outlook baseline use
+
+No new financial source or source correction was introduced. Outlook reads the existing version `c1357aa147de243a`, preserving source dates, links, calculation components and original observations. The initial four consolidated quarters cover 2025-07-28–2026-07-26; TTM revenue/OCF/cash CapEx/FCF are $302.969bn/$134.360bn/$7.354bn/$127.006bn, respectively; historical FCF margin is calculated as FCF/revenue (41.920460509161%). A missing value cannot be zero-filled; missing/misaligned quarters prevent that window from qualifying. An older complete window is explicitly labeled; no complete window leaves the model unavailable.
+
+Data Center observations, including the newer 2026-10-25 period, never enter the consolidated baseline. Cash CapEx retains the productive-assets/intangible-purchase definition exception. Forward growth/margin/discount presets are illustrative assumptions, not guidance or measured facts. Quarterly projections and discounted FCF are calculated locally; neither equity prices nor FRED DGS3MO supplies the discount assumption. No baseline JSON export, source timestamp update, model backend or dataset rewrite is required. Full timing, growth conventions, formulas and limits: `docs/outlook-methodology.md`.

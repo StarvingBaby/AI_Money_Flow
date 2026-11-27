@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
-export function Intro({ section, title, subtitle, note }: { section: string; title: string; subtitle: string; note: string }) {
+export function Intro({ section, title, subtitle, note, edition = 'Interface preview' }: { section: string; title: string; subtitle: string; note: string; edition?: string }) {
   return <section className="intro" aria-labelledby="page-title">
     <div className="intro-copy"><p className="eyebrow">AI Money Flow / {section}</p><h1 id="page-title" tabIndex={-1}>{title}</h1><p className="dek">{subtitle}</p></div>
-    <aside className="editorial-note"><span className="eyebrow">The research lens</span><p>{note}</p><span className="small-label">Independent research · Interface preview</span></aside>
+    <aside className="editorial-note"><span className="eyebrow">The research lens</span><p>{note}</p><span className="small-label">Independent research · {edition}</span></aside>
   </section>
 }
 

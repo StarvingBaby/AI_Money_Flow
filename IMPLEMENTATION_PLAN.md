@@ -1,6 +1,6 @@
 # AI Money Flow — Implementation Plan
 
-Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 2A/2A.1 complete; Phase 2B.1 rates and market-data foundation implemented. Production equity ingestion, remaining Phase 2B and Phase 3 await approval and verified licensing.**
+Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 2B.1 committed/deployed; Phase 3A Outlook acceptance passed and Pages release authorized. Production equity ingestion, Market Risk models and remaining phases await approval/licensing.**
 
 ## 1. Inspection and scope decisions
 
@@ -18,7 +18,7 @@ Keep the references' typography, spacing, grid, segmented controls, sliders, and
 
 - Exclude Amazon, extra primary navigation, video CTAs, compare-pin functionality, and decorative hero imagery from V1.
 - Replace literal payment arrows with an explicitly conceptual relationship diagram. Highlighting a relationship must not imply a disclosed payment amount or proven causation.
-- Outlook uses one annual growth assumption applied to TTM revenue, not the reference's compounded quarterly growth. Do not reproduce its market-cap yield or label the assumed discount rate an estimated WACC.
+- Phase 3A supersedes the earlier annual-lump convention: Outlook starts with TTM/4 quarterly revenue, converts effective annual growth and discount assumptions to quarterly equivalents, and discounts four quarter-end FCFs. Do not reproduce the reference's market-cap yield or label the assumed discount rate an estimated WACC.
 - A risk-return scatter is required; an optimized efficient frontier is optional and must not be drawn decoratively.
 
 ## 2. Minimal architecture
@@ -120,7 +120,7 @@ Phase 1 excludes production data ingestion, historical backfills, financial anal
 - Standalone quarters: Q1=YTD Q1, Q2=YTD Q2-Q1, Q3=YTD Q3-Q2, Q4=FY-YTD Q3; reject incompatible years, scopes and restatement bases.
 - Positive spending convention, FCF=OCF-cash CapEx, matched-period ratios, four-quarter TTM continuity, missing denominators and provenance lineage.
 - Portfolio 0–100%, sum exactly 10,000 basis points; first weight changes clamp the second if needed, third is remainder. Equal-weight comparison may use exact thirds internally. Defaults 30/30/40 are illustrative.
-- Scenario identities from a known baseline; bounds, reset, invalid inputs and sensitivity recomputation; PV explicitly represents one year's FCF discounted at year-end.
+- Scenario identities from a known baseline; bounds, reset, invalid inputs and sensitivity recomputation; Phase 3A PV sums four quarter-end FCFs discounted at the equivalent quarterly rate, not a year-end lump sum or company value.
 - Provider corporate-action adjustment validated around a split and an ETF distribution using independent official event evidence. No silently missing instrument, forward-filled equity prices, or fake total-return labels.
 
 ### Phase 4 release gate
@@ -250,3 +250,25 @@ Acceptance: source-traceable real rates; missing dates remain null; source failu
 Remaining gates: written public chart, downloadable JSON and derived-series rights; authenticated NVDA/SOXX/SPY coverage and corporate-action reconciliation; actual exchange-session calendar; a runtime rates boundary before future UI consumption; daily-rate alignment/conversion tests in the approved model phase; separate approval for scheduling, production equity ingestion and quantitative models. FRED CSV export schema stability and local urllib TLS behavior are documented operational limits. Stop after Phase 2B.1 for owner review; no commit/push or deployment is performed in this iteration.
 
 Final Phase 2B.1 verification: **43 Python tests, 26 frontend tests and 16 Chrome browser checks pass**. ESLint, TypeScript/production build, financial validation, rates validation and whitespace checks pass. Offline rates replay matches observations, source metadata and content version; only `generated_at` differs. Both financial/rates JSON files are packaged byte-for-byte in `dist/`. Financial JSON is unchanged against approved HEAD, SHA-256 `c90656edbba224b407e45dd314ba1daf423b47bff348a86f6e449632d78b7f22`. Frontend JS/CSS asset hashes remain unchanged. The public-file scan found no credential-bearing request URLs or secret patterns, and runtime source imports no test fixtures. GitHub-hosted execution of the updated workflow and live authenticated FRED API transport are not verified in this local-only iteration.
+
+## 11. Phase 3A — NVIDIA Outlook quarterly scenarios
+
+Prerequisite satisfied before implementation: Phase 2B.1 committed/pushed as `557a391`; [GitHub Actions build and Pages deployment](https://github.com/StarvingBaby/AI_Money_Flow/actions/runs/45957739609) completed successfully. Local checks also passed before that commit. This supersedes the prior record's local-only deployment status. The owner then authorized Outlook only, explicitly requiring quarterly compounding/discounting instead of the original PRD's annual-lump formula.
+
+Completed:
+
+- Pure baseline selection, effective-rate conversion, four-quarter projection and one-at-a-time sensitivity functions in `src/lib/outlook.ts`, separate from React.
+- Validate four consecutive standalone consolidated quarters, matching dates/fiscal labels/units, complete safe-integer money, and FCF arithmetic. Preserve original record references. If newer quarters are incomplete, identify the older latest complete window explicitly; if none exists, withhold outputs. Exclude Data Center records entirely.
+- Initial baseline: FY2026 Q3/Q4 and FY2027 Q1/Q2, 2025-07-28 to 2026-07-26. Revenue $302.969bn; OCF $134.360bn; cash CapEx $7.354bn; FCF $127.006bn; historical margin 41.920460509161%.
+- Start quarterly revenue at TTM/4. Convert annual run-rate growth via `(1+g)^(1/4)-1`; use a constant illustrative FCF margin. Convert effective annual discount separately via `(1+r)^(1/4)-1`, discounting q=1…4 at quarter ends. Explain that annualized run-rate growth differs from total projected annual revenue growth.
+- Connect Bull/Base/Bear, sliders, numeric drafts and reset to results, Recharts visualization, accessible quarterly table, sensitivity, formula popovers and expandable source evidence. All changes calculate locally on the shared financial fetch. Retain the editorial design and glass controls/results panel.
+- Show history/assumption/calculation provenance, dated model origin (not today), source-check freshness, negative FCF handling, relative-quarter timing and the intangible-purchase CapEx limitation. No EV/equity-value/stock-price inference, terminal value or new price/rates integration.
+- Source financial/rates JSON, Capital Flow and Market Risk functionality remain unchanged. `docs/outlook-methodology.md` documents exact formulas, source records, timing, presets and limitations. The source dataset is read, not rewritten.
+
+Regression coverage: synthetic TTM and fiscal-continuity failures; pinned historical reconciliation window; older-window disclosure; zero/negative/boundary/invalid numeric inputs; independent geometric-growth and fractional-year NPV cases; sensitivity; presets/reset; browser-visible chart/result changes; no repeat fetch; failed/missing baseline; responsive 375/768/1440px layouts. Final verification is recorded below. Phase 3A remains local and uncommitted for review; only the prerequisite Phase 2B.1 release was pushed/deployed. Market Risk/equity ingestion, scheduling and broader research/model work remain outside this iteration.
+
+Final Phase 3A verification: **43 Python tests, 39 frontend tests and 18 Chrome browser tests pass**. ESLint, strict TypeScript/production build, `scripts.validate_data`, `scripts.validate_rates`, packaged-data checks and whitespace checks pass. Mobile/desktop screenshots were visually reviewed. Source financial JSON is byte-identical to the approved commit (SHA-256 `c90656edbba224b407e45dd314ba1daf423b47bff348a86f6e449632d78b7f22`); rates JSON content is also unchanged, and both files are copied byte-for-byte to `dist/`. No source timestamps or Market Risk/Vite routing files changed. Runtime/public credential-pattern scan passed. No new source access, backend, database, market-price ingestion or Market Risk model was introduced. Safari/Firefox and a full assistive-technology audit were not run; browser verification used Chrome.
+
+### Phase 3A acceptance and release
+
+The owner separately authorized focused acceptance, Phase 3A-only defect fixes, then commit/push and Pages verification on PASS. `docs/outlook-acceptance.md` records the independent raw-source reconciliation, eight 45-digit Decimal reference cases, 216-case deterministic/finite grid, disclosures and limitations. No arithmetic defect was found. The CapEx intangible-purchase caveat is additionally visible beside the baseline, with a browser regression check. Final acceptance counts: **45 Python, 41 frontend, 18 Chrome browser tests**, plus lint, build, both data validators, unchanged financial data and packaging checks. Acceptance is PASS; this later release instruction supersedes the initial local-only handoff. Phase 3B remains outside scope.

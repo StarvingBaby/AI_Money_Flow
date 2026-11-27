@@ -1,6 +1,6 @@
 # AI Money Flow
 
-An interactive quantitative-finance research publication built with React, TypeScript, Vite and Recharts. Phase 2A connects **Capital Flow only** to source-traceable financial statements. Market Risk and Outlook remain labeled UI previews.
+An interactive quantitative-finance research publication built with React, TypeScript, Vite and Recharts. Capital Flow uses source-traceable financial statements; Outlook calculates quarterly scenarios from a verified NVIDIA TTM baseline. Market Risk remains a labeled UI preview awaiting licensed prices and approved models.
 
 ## Local application
 
@@ -40,7 +40,7 @@ Build jobs receive `contents: read`; only the deployment job receives `pages: wr
 
 Hash links `#/capital`, `#/risk` and `#/outlook` work on direct load and refresh because Pages serves the same index document. JavaScript/CSS use Vite's `/AI_Money_Flow/` base, and financial JSON fetches/downloads use `import.meta.env.BASE_URL`. For a repository rename, update `vite.config.ts`, the browser-test subpath in `playwright.config.ts`, and the documented public URL together.
 
-This is a public preview of the existing Phase 2A snapshot. CI uses `--allow-stale` for archived-data validation so deploying a previously approved snapshot does not require a new SEC extraction; it still checks arithmetic, units, periods, provenance and reconciliations. No timestamps are changed. The site displays original reporting/check dates and flags overdue source checks. Automatic financial refresh remains deferred. Market Risk and Outlook remain explicitly labeled prototypes.
+This is a public research preview. CI uses `--allow-stale` for archived-data validation so deploying an approved snapshot does not require new extraction; it still checks arithmetic, units, periods, provenance and reconciliations. No timestamps are changed. The site displays original reporting/check dates and flags overdue source checks. Automatic financial refresh remains deferred. Market Risk remains an explicitly labeled prototype; Outlook outputs are conditional calculations.
 
 To retry a failed deployment, fix the reported error/settings and rerun the workflow. A failed build does not invoke deployment. A new successful push replaces the preview; an earlier version can be restored through a reviewed revert commit and redeployment. Do not force push.
 
@@ -99,7 +99,7 @@ Read [docs/data_audit.md](docs/data_audit.md), [docs/methodology.md](docs/method
 
 The approved editorial design, selective translucent controls, native sources modal/popovers, keyboard access and reduced-motion behavior are preserved. Optional Google Fonts use local Georgia/Arial fallbacks. No credentials are needed by the browser.
 
-Phase 2B, Market Risk/Outlook data integration, quantitative portfolio/forecast models and scheduled financial refresh remain deferred pending approval. Public preview deployment of the existing Phase 2A application is now authorized and configured separately.
+Production equity ingestion, Market Risk integration/models and scheduled financial refresh remain deferred. The separate Phase 3A authorization adds Outlook only; see its model record below.
 
 
 ## Reliability gates (Phase 2A.1)
@@ -126,3 +126,11 @@ python -m unittest discover -s tests/python -v
 Optional API transport: `python -m scripts.refresh_rates --transport api`. Set `FRED_API_KEY` only in your process environment (or an eventual Actions secret of that name); never use a `VITE_` variable, put a key in a command argument, or commit an environment file. No credential is required for CSV. API responses/retries/redaction are unit-tested; live authenticated API access is unverified. `--offline` requires the same cached window and a source check no older than 72 hours. To audit an archive, use `python -m scripts.validate_rates --allow-stale`; that does not refresh it. CI validates the included rates archive and verifies byte-identical packaging without network ingestion or secrets.
 
 See [rates methodology](docs/rates-methodology.md), [market/rates contracts](docs/market-data-contract.md), and [market-data licensing investigation](docs/MARKET_DATA_FEASIBILITY.md). Equity licensing remains blocked: advertised display plans do not prove downloadable JSON or derived-return redistribution rights. Seek a university entitlement with explicit public export permission or a scoped Tiingo academic quote/waiver before approving ingestion. Fixtures are synthetic test inputs outside `public/`; they are not financial observations. Scheduled refresh and actual Market Risk integration remain later work.
+
+## Outlook quarterly scenarios (Phase 3A)
+
+Outlook uses the latest complete four consecutive consolidated NVIDIA quarters, sums TTM revenue/OCF/cash CapEx/FCF, and calculates historical FCF margin. The initial baseline is 2025-07-28 through 2026-07-26; TTM revenue $302.969bn and FCF $127.006bn. Missing inputs never become zero; older complete windows are explicitly dated, and no complete window means unavailable results. Newer Data Center disclosures are excluded.
+
+Quarterly revenue starts from TTM revenue / 4. An effective annual run-rate growth assumption converts via `(1+g)^(1/4)-1`; a constant assumed margin gives each quarter's FCF. An effective annual discount rate converts separately via `(1+r)^(1/4)-1`, and each quarter-end FCF is discounted for q=1…4. The displayed four-quarter FCF PV is neither enterprise value nor equity value. The annualized run-rate input differs from total four-quarter revenue growth; both are explained in the UI.
+
+Bull/Base/Bear, sliders, keyboard numeric inputs, reset, charts, source tables and one-at-a-time sensitivity run locally with no repeat data fetch. See [Outlook methodology](docs/outlook-methodology.md) for formulas, exact baseline periods, provenance, timing, fixture tests and the NVIDIA intangible-purchase CapEx limitation. No equity prices, backend, database or Market Risk calculations are involved.

@@ -137,3 +137,7 @@ Offline replay of the exact SEC caches reproduced every normalized record, origi
 ## Phase 2B.1 follow-up
 
 The approved rates foundation now adds an independent DGS3MO snapshot, source/metadata/freshness validation, failed-publication preservation, proposed equity contracts and licensing evidence. All eight Phase 2A.1 findings remain resolved; the original final-product gaps are still distinct from this foundation. Production equity licensing, Market Risk calculations, daily-rate alignment/conversion, scheduling and Outlook remain deferred. See `docs/MARKET_DATA_FEASIBILITY.md` and `IMPLEMENTATION_PLAN.md` for verified coverage, test results and remaining gates. Capital Flow financial data and runtime UI assets are unchanged.
+
+## Phase 3A follow-up
+
+After Phase 2B.1 commit/deployment success, the separately approved Outlook iteration closes the earlier Outlook-placeholder gap. Four-quarter historical aggregation, effective quarterly growth/discount conversion, quarter-end FCF PV, local sensitivity, source disclosures and real control-driven results are implemented and tested. The newer Data Center period is excluded. Original source financial values remain unchanged. Market Risk licensing/models, scheduling and broader final-PRD gaps remain open. See `docs/outlook-methodology.md` and the Phase 3A implementation record; this is not a new full-repository review or authorization for additional phases.
