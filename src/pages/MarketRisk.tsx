@@ -1,50 +1,49 @@
 import { useState } from 'react'
-import { EmptyState, Note, Segments, SeriesToggles, Slider } from '../components/Controls'
-import { Intro, ResearchRail, SourceLine, Takeaway } from '../components/Editorial'
-import { PreviewChart } from '../components/PreviewChart'
-import { companyColors } from '../fixtures/preview'
-import { DEFAULT_WEIGHTS, updateWeight } from '../lib/uiState'
+import { EmptyState, Note, Segments, SeriesToggles } from '../components/Controls'
+import { Intro, ResearchRail, Takeaway } from '../components/Editorial'
+import { PortfolioSimulator } from '../components/PortfolioSimulator'
+import { RiskHistoryChart } from '../components/RiskHistoryChart'
+import { companyColors } from '../lib/companyColors'
+import { buildMarketAnalysis, type RiskPeriod } from '../lib/riskData'
 
-export function MarketRisk() {
-  const [period, setPeriod] = useState('3Y')
+const percent = (value: number | null) => value === null ? 'Unavailable' : `${(value * 100).toFixed(2)}%`
+const number = (value: number | null) => value === null ? 'Unavailable' : value.toFixed(3)
+// No production price loader exists or is enabled. Future authorized callers
+// supply datasets here; the runtime boundary rejects fixture/unverified rights.
+export function MarketRisk({ prices, rates }: { prices?: unknown; rates?: unknown }) {
+  const [period, setPeriod] = useState<RiskPeriod>('3Y')
   const [visible, setVisible] = useState(['NVDA', 'SOXX', 'SPY'])
-  const [weights, setWeights] = useState(DEFAULT_WEIGHTS)
+  const result = buildMarketAnalysis(prices, rates, period)
+  const analysis = result.status === 'ready' ? result : null
+  const reason = result.status === 'unavailable' ? result.reason : ''
   return <>
-    <Intro section="Risk" title="What is the price of exposure?" subtitle="Comparing return, volatility, and concentration across NVIDIA, semiconductors, and the broader market."
-      note="Higher returns do not tell the whole story. The question is how much uncertainty an investor takes on, and whether combining exposures changes that risk." />
+    <Intro section="Risk" edition={analysis ? 'Historical sample analysis' : 'Historical estimates / authorization pending'} title="What is the price of exposure?" subtitle="Comparing return, volatility, and concentration across NVIDIA, semiconductors, and the broader market."
+      note="Historical return estimates depend on the chosen window. They describe a sample, not a forecast. Data rights, aligned sessions and risk-free-rate availability come before numerical results." />
     <div className="research-layout">
-      <ResearchRail title="Does the return justify the risk?" caveat="Historical estimates describe a sample. They are not forecasts, and overlapping exposures can limit diversification."><p>NVDA represents a single company. SOXX gives a semiconductor-sector lens. SPY provides a broad U.S. equity benchmark.</p><p>Use a common observation window to make the comparison meaningful.</p></ResearchRail>
+      <ResearchRail title="Does the return justify the risk?" caveat="Overlapping exposures can limit diversification. An in-sample optimum need not perform well out of sample."><p>NVDA represents one company, SOXX the semiconductor sector, and SPY a broad U.S. equity benchmark.</p><p>The tested engine is ready. Production equity history remains blocked on public display, JSON and derived-series redistribution permission.</p></ResearchRail>
       <div className="research-main">
-        <div className="section-heading"><p className="eyebrow">Historical performance</p><Segments label="Market period" options={['3M', '1Y', '3Y', 'Max']} value={period} onChange={setPeriod} /></div>
+        <div className="section-heading"><p className="eyebrow">Historical performance</p><Segments label="Market period" options={['3M', '1Y', '3Y', 'Max'] as const} value={period} onChange={setPeriod} /></div>
         <SeriesToggles names={['NVDA', 'SOXX', 'SPY']} selected={visible} onChange={setVisible} colors={companyColors} />
-        <p className="selection-status" role="status">{period} selected · preview periods are fictional, not historical dates.</p>
-        <div className="risk-top"><PreviewChart title="Three exposures. Different paths." subtitle="Cumulative return chart layout — no actual return series" series={visible} count={period === '3M' ? 4 : period === '1Y' ? 6 : period === '3Y' ? 10 : 12} />
-          <section className="metrics-panel"><p className="eyebrow">Risk & return summary</p><p className="section-caption">Verified observations required</p>
-            <div className="table-scroll"><table><caption className="sr-only">Risk metrics unavailable until licensed data is connected</caption><thead><tr><th scope="col">Asset</th><th scope="col">Return</th><th scope="col">Volatility</th><th scope="col">Sharpe</th><th scope="col">Beta</th></tr></thead><tbody>{['NVDA', 'SOXX', 'SPY'].map(ticker => <tr key={ticker}><th scope="row"><span className="swatch" style={{ background: companyColors[ticker] }} />{ticker}</th>{['return', 'vol', 'sharpe', 'beta'].map(metric => <td key={metric}><span aria-label="Unavailable">—</span></td>)}</tr>)}</tbody></table></div>
-            <p className="data-warning">Public display rights and corporate-action adjustments must be validated before publication.</p>
+        <p className="selection-status" role="status">{analysis ? `${period}: ${analysis.dates[0]} through ${analysis.dates.at(-1)} · ${analysis.dates.length} aligned daily returns` : `${period} requested · unavailable. ${reason}`}</p>
+        <div className="risk-top">{analysis ? <RiskHistoryChart analysis={analysis} visible={visible} /> : <section className="chart-panel"><h2>Three exposures. Different paths.</h2><EmptyState title="Licensed market data unavailable">No historical prices, wealth paths or risk statistics are displayed. Window and visibility selections are retained for future authorized data.</EmptyState></section>}
+          <section className="metrics-panel"><p className="eyebrow">Risk & return summary</p><p className="section-caption">Historical sample estimates · annualization 252</p>
+            <div className="table-scroll"><table><caption className="sr-only">Historical risk metrics; unavailable until authorized data is connected</caption><thead><tr><th scope="col">Asset</th><th scope="col">Cumulative</th><th scope="col">Volatility</th><th scope="col">Sharpe</th><th scope="col">Beta</th><th scope="col">Alpha</th></tr></thead><tbody>{['NVDA', 'SOXX', 'SPY'].map((ticker, i) => { const s = analysis?.statistics[i]; return <tr key={ticker}><th scope="row"><span className="swatch" style={{ background: companyColors[ticker] }} />{ticker}</th>{[s ? percent(s.cumulative) : 'Unavailable', s ? percent(s.volatility) : 'Unavailable', s ? number(s.sharpe) : 'Unavailable', s ? number(s.beta) : 'Unavailable', s ? percent(s.capm?.annualizedAlpha ?? null) : 'Unavailable'].map((value, j) => <td key={j}>{value}</td>)}</tr> })}</tbody></table></div>
+            <p className="small-copy">Beta uses raw aligned returns vs SPY. Alpha is the annualized daily excess-return OLS intercept, not a guaranteed return or forecast.</p>
           </section>
         </div>
-        <SourceLine market />
-        <div className="risk-bottom">
-          <section className="portfolio-panel"><div className="section-heading"><p className="eyebrow">Portfolio allocation</p><button type="button" className="text-button" onClick={() => setWeights([...DEFAULT_WEIGHTS])}>Reset allocation</button></div>
-            <h2>Find your balance.</h2><p className="section-caption">Illustrative weights · long-only · no recommendation</p>
-            <Slider label="NVDA weight" value={weights[0]} min={0} max={100} onChange={v => setWeights(w => updateWeight(w, 0, v))} />
-            <Slider label="SOXX weight" value={weights[1]} min={0} max={100} onChange={v => setWeights(w => updateWeight(w, 1, v))} />
-            <div className="auto-weight"><span>SPY <small>Auto-balancing remainder</small></span><output aria-label="SPY weight">{weights[2]}%</output></div>
-            <div className="allocation-strip" aria-hidden="true">{weights.map((weight, i) => <span key={i} style={{ width: `${weight}%`, background: companyColors[['NVDA', 'SOXX', 'SPY'][i]] }} />)}</div>
-            <div className="allocation-total" role="status"><span>Total allocation</span><strong data-testid="allocation-total">{weights.reduce((a, b) => a + b, 0)}%</strong></div>
-            <p className="small-copy">Changing a weight may reduce the other adjustable weight to preserve 100%. Risk and return outputs await validated data and Phase 3 models.</p>
-          </section>
-          <section className="frontier-panel"><p className="eyebrow">Efficient frontier</p><h2>The risk–return trade-off</h2><div className="frontier-placeholder"><span className="frontier-y">Return proxy</span><EmptyState title="Model not connected">A feasible-portfolio scatter belongs here. An efficient frontier will only appear if optimization is implemented and tested.</EmptyState><span className="frontier-x">Volatility / risk</span></div><p className="small-copy">Current allocation: NVDA {weights[0]}% / SOXX {weights[1]}% / SPY {weights[2]}%. No optimized portfolio is implied.</p></section>
+        {analysis && <p className="source-line">Price source: <a href={analysis.prices.source.source_url} target="_blank" rel="noreferrer">{analysis.prices.source.provider}</a> · {analysis.prices.source.attribution} · checked {analysis.prices.source.retrieved_at}. Risk-free: {analysis.riskFree.status === 'ready' ? 'DGS3MO prior-date observations aligned' : analysis.riskFree.reason}.</p>}
+        <div className="risk-bottom"><PortfolioSimulator analysis={analysis} reason={reason} />
           <section className="explanations"><p className="eyebrow">Explain the metric</p>
-            <Note title="Sharpe ratio" open><code>Annualized mean excess return / annualized volatility</code><p>Historical excess return per unit of variability. A higher sample estimate does not guarantee better future performance.</p></Note>
-            <Note title="Volatility"><code>Sample daily standard deviation × √252</code><p>A measure of return variability. It treats upside and downside moves alike.</p></Note>
-            <Note title="Beta"><code>Cov(asset, SPY) / Var(SPY)</code><p>Historical sensitivity to the benchmark, measured on aligned daily returns.</p></Note>
-            <Note title="Correlation"><p>Co-movement on a scale from −1 to +1. Correlations can change, especially in stressed markets.</p></Note>
-            <Note title="Efficient frontier"><p>A model-dependent set of portfolios with the greatest mean-return proxy for each level of risk. No frontier is estimated in Phase 1.</p></Note>
+            <Note title="Returns and compounding" open><code>r_t = P_t/P_(t−1) − 1; CCR_t = ln(P_t/P_(t−1))</code><p>Use split/dividend-adjusted levels once; do not add dividends again. Wealth compounds ∏(1+r). Arithmetic mean describes a one-session sample mean; geometric mean describes compounded growth. Annualized arithmetic mean = 252 × mean(r); session-annualized geometric return = exp(252 × mean(log(1+r))) − 1. Neither is a forward expected return.</p></Note>
+            <Note title="Sharpe ratio and risk-free alignment"><code>Sharpe = 252 × mean(r − rf) / (sd_sample(r) × √252)</code><p>DGS3MO is an annual quoted yield, approximated as a daily rate by (1+y/100)^(1/252)−1. Use only the latest nonmissing observation strictly before each return end date, with maximum seven-calendar-day age and source check within 72 hours. Missing/stale rates withhold all Sharpe/alpha outputs; no fixed-rate fallback and no dropping dates. Latest revised history is not a vintage backtest.</p>{analysis?.riskFree.status === 'ready' && <><p>Rates version {analysis.riskFree.datasetVersion}; checked {analysis.riskFree.checkedAt}. Each source date precedes its return date.</p><div className="table-scroll"><table><caption>Risk-free alignment audit · calculated decimal daily rates</caption><thead><tr><th scope="col">Return ends</th><th scope="col">Yield source date</th><th scope="col">Daily rate</th></tr></thead><tbody>{analysis.dates.map((date, i) => <tr key={date}><th scope="row">{date}</th><td>{analysis.riskFree.status === 'ready' ? analysis.riskFree.sourceDates[i] : ''}</td><td>{analysis.riskFree.status === 'ready' ? analysis.riskFree.values[i].toPrecision(8) : ''}</td></tr>)}</tbody></table></div></>}</Note>
+            <Note title="Volatility, covariance and correlation"><code>Σ_annual = 252 × Cov_sample(r); ddof = 1</code><p>All assets use identical expected exchange sessions and a prior close. Missing quotes never become zero or get forward-filled. Unexpected gaps withhold the selected window. Correlation with a zero-variance asset is unavailable; zero volatility makes Sharpe undefined.</p></Note>
+            <Note title="Beta and regression Alpha"><code>Raw beta = Cov(r_i, r_SPY) / Var(r_SPY)</code><code>r_i − rf = alpha_daily + beta_excess × (r_SPY − rf) + residual</code><p>CAPM regression uses aligned excess returns. Alpha is 252 × the daily OLS intercept (arithmetic annualization); the excess-return beta can differ from raw-return beta when rf varies. SPY is a proxy benchmark, not the theoretical market portfolio. A zero-variance benchmark makes the slope/intercept unavailable.</p></Note>
+            <Note title="Portfolio risk and rebalancing"><code>mean_p = wᵀ mean; variance_p = wᵀ Σ w</code><p>Long-only weights sum to 100%. Static weights applied to each daily return imply daily rebalancing without costs, not buy-and-hold. Portfolio Sharpe uses the same complete risk-free vector. Covariance must be symmetric positive semidefinite; only roundoff-sized negative variance may be clipped to zero.</p></Note>
+            {analysis && <Note title="Additional return estimates and correlations"><div className="table-scroll"><table><caption>Historical return conventions · same aligned sample</caption><thead><tr><th scope="col">Asset</th><th scope="col">Annual arithmetic mean</th><th scope="col">Session-annualized geometric</th></tr></thead><tbody>{analysis.statistics.map((s,i) => <tr key={i}><th scope="row">{analysis.prices.tickers[i]}</th><td>{percent(s.annualizedMean)}</td><td>{percent(s.annualizedGeometric)}</td></tr>)}</tbody></table><table><caption>Sample correlation · not causation</caption><thead><tr><th scope="col">Asset</th>{analysis.prices.tickers.map(t => <th scope="col" key={t}>{t}</th>)}</tr></thead><tbody>{analysis.correlation.map((row,i) => <tr key={i}><th scope="row">{analysis.prices.tickers[i]}</th>{row.map((value,j) => <td key={j}>{number(value)}</td>)}</tr>)}</tbody></table></div></Note>}
+            <Note title="Efficient frontier and maximum Sharpe"><p>The exact three-asset solver checks vertices, edges and the simplex interior. At each target mean it minimizes sample variance under nonnegative weights summing to one; only the upper efficient branch from global minimum variance to maximum mean is drawn. Maximum Sharpe checks stationary points across all faces, including cases with negative excess means. A numerically zero-risk positive-excess portfolio has no finite maximum Sharpe estimate. Singular covariance is handled explicitly, without fabricated risk or a diagonal regularizer.</p><p>Targets shown on the curve are display samples of constrained optima, not a random cloud mislabeled efficient. These in-sample estimates do not establish out-of-sample optimality or an investment recommendation.</p></Note>
           </section>
         </div>
       </div>
-    </div><Takeaway>Allocation controls are interactive; investment outcomes are intentionally unavailable until licensed data and tested models are connected.</Takeaway>
+    </div><Takeaway>{analysis ? 'Historical estimates update with your window and allocation. The apparent optimum depends on sample means, covariance, risk-free observations and cost-free rebalancing; it is not a forecast.' : 'The quantitative engine is implemented, but authorized price history is not connected. Allocation controls work; financial outcomes remain unavailable.'}</Takeaway>
   </>
 }

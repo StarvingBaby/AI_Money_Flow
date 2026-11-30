@@ -1,4 +1,5 @@
-// Foundation contracts only. No price adapter, return model or UI integration.
+// Static-source contracts. Phase 3B calculations accept validated inputs;
+// production equity ingestion and redistribution remain unauthorized.
 export type MarketTicker = 'NVDA' | 'SOXX' | 'SPY'
 export interface DataRights {
   status: 'unverified' | 'verified' | 'fixture_only'

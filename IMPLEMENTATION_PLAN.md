@@ -1,6 +1,6 @@
 # AI Money Flow — Implementation Plan
 
-Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 2B.1 committed/deployed; Phase 3A Outlook acceptance passed and Pages release authorized. Production equity ingestion, Market Risk models and remaining phases await approval/licensing.**
+Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 3A deployed; Phase 3B quantitative engine implemented locally for acceptance. Production equity ingestion, published Market Risk results and scheduling remain blocked/deferred.**
 
 ## 1. Inspection and scope decisions
 
@@ -272,3 +272,19 @@ Final Phase 3A verification: **43 Python tests, 39 frontend tests and 18 Chrome 
 ### Phase 3A acceptance and release
 
 The owner separately authorized focused acceptance, Phase 3A-only defect fixes, then commit/push and Pages verification on PASS. `docs/outlook-acceptance.md` records the independent raw-source reconciliation, eight 45-digit Decimal reference cases, 216-case deterministic/finite grid, disclosures and limitations. No arithmetic defect was found. The CapEx intangible-purchase caveat is additionally visible beside the baseline, with a browser regression check. Final acceptance counts: **45 Python, 41 frontend, 18 Chrome browser tests**, plus lint, build, both data validators, unchanged financial data and packaging checks. Acceptance is PASS; this later release instruction supersedes the initial local-only handoff. Phase 3B remains outside scope.
+
+## 12. Phase 3B — Market Risk quantitative engine (November 28, 2026)
+
+Authorized scope: pure reusable historical statistics, three-asset long-only optimization, simulator connections, synthetic numerical tests, methodology and unavailable production states. No equity ingestion/redistribution, purchase, new infrastructure, schedule, source-data modification or deployment is included. Phase 3A was already released as `1e260d3` before this work.
+
+Completed:
+
+- `src/lib/quant.ts`: discrete/CCR returns, cumulative/wealth, arithmetic/geometric means, distinct annual mean/geometric returns, sample volatility/covariance/correlation (ddof=1), raw market beta, excess-return OLS alpha/beta, historical Sharpe, long-only weights, matrix portfolio moments and weighted daily-return Sharpe. Invalid/nonfinite calculations fail explicitly; undefined ratios remain null.
+- `src/lib/frontier.ts`: exact three-asset simplex face/line quadratic minimization, upper efficient branch and face-wise maximum Sharpe with positive-ratio global optimality certificate. Handle active boundaries, singular PSD, nonpositive excess means, zero volatility and numerical conditioning without a regularizer or a random-cloud frontier.
+- `src/lib/riskData.ts`: existing price-contract/rights guard plus runtime rates boundary, calendar windows/prior-close checks, common complete session returns, minimum 20 observations, strictly prior-date DGS3MO alignment, seven-day observation/72-hour source limits and ephemeral effective daily conversion. Missing rates withhold Sharpe/alpha/max-Sharpe while valid price-only analysis survives; missing prices withhold the window rather than bridge days.
+- `PortfolioSimulator` and `RiskHistoryChart`: current portfolio statistics/point, wealth and efficient frontier, maximum-Sharpe display, source/table alternatives, equal-weight/SPY comparisons, synchronized allocation/reset and financial explanations. Tests supply explicitly labeled synthetic analysis; App supplies no equity dataset and never opts into fixtures. Production shows unavailable results/curves instead of the old fictional chart, while controls retain state and provide meaningful feedback.
+- Isolated exact-fraction/Decimal golden cases, analytic optimizer weights and dense independent grid check, missing/non-overlapping sessions, risk-free missing/stale/future/zero/negative cases, simulator updates/reset and browser production unavailable checks. No fixture is imported by runtime code or placed under public data.
+
+Methodology and numerical limits: `docs/market-risk-methodology.md`. Licensing gates and actual provider/event/calendar/vintage verification remain mandatory before production data injection. Permission booleans do not themselves establish legal rights. Latest-revised histories are not a point-in-time backtest. No SEC/FRED observations or Capital Flow/Outlook calculation/page implementations changed. Stop locally after Phase 3B for acceptance; no commit/push is requested for this phase.
+
+Final verification: **47 Python tests, 60 frontend tests and 19 Chrome Playwright tests passed**, plus ESLint, TypeScript/Vite production build, SEC validation and FRED validation. The final future-calendar guard additionally passed all eight risk-data tests. Browser checks cover 375/768/1440px, keyboard controls/reset, unavailable production statistics, existing Capital Flow/Outlook behavior and broken repository asset-path detection. Desktop/mobile Market Risk screenshots were visually inspected. `git diff --check` passed. Source JSON compares unchanged with HEAD; both public datasets match packaged `dist/data/` byte-for-byte. No test fixture imports are present in `src/` or `public/`; no test fixture payload or common secret patterns were found in the bundle. Build output, local environments, dependencies and verification artifacts remain ignored. No equity acquisition, workflow change, commit, push or deployment was performed.

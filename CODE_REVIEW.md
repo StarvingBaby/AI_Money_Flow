@@ -141,3 +141,7 @@ The approved rates foundation now adds an independent DGS3MO snapshot, source/me
 ## Phase 3A follow-up
 
 After Phase 2B.1 commit/deployment success, the separately approved Outlook iteration closes the earlier Outlook-placeholder gap. Four-quarter historical aggregation, effective quarterly growth/discount conversion, quarter-end FCF PV, local sensitivity, source disclosures and real control-driven results are implemented and tested. The newer Data Center period is excluded. Original source financial values remain unchanged. Market Risk licensing/models, scheduling and broader final-PRD gaps remain open. See `docs/outlook-methodology.md` and the Phase 3A implementation record; this is not a new full-repository review or authorization for additional phases.
+
+## Phase 3B follow-up
+
+The separately authorized Market Risk iteration now implements tested statistical/portfolio functions, aligned risk-free-rate conversion and three-asset frontier/maximum-Sharpe solvers. The simulator consumes validated analysis, while production has no authorized price input and keeps all financial results unavailable. Fictional chart paths were removed from the production Market Risk view. Synthetic numerical tests are isolated and labeled; source SEC/FRED data, Capital Flow and Outlook models are unchanged. Licensing, actual provider/calendar/event reconciliation, vintage availability, scheduling and wider final-PRD work remain open. See `docs/market-risk-methodology.md`; this is not Phase 3B acceptance or permission to publish restricted data.

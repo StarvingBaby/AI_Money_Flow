@@ -1,6 +1,6 @@
 # AI Money Flow
 
-An interactive quantitative-finance research publication built with React, TypeScript, Vite and Recharts. Capital Flow uses source-traceable financial statements; Outlook calculates quarterly scenarios from a verified NVIDIA TTM baseline. Market Risk remains a labeled UI preview awaiting licensed prices and approved models.
+An interactive quantitative-finance research publication built with React, TypeScript, Vite and Recharts. Capital Flow uses source-traceable financial statements; Outlook calculates quarterly NVIDIA scenarios. The Market Risk quantitative engine is implemented and tested, but production results remain unavailable pending verified equity-data authorization.
 
 ## Local application
 
@@ -40,7 +40,7 @@ Build jobs receive `contents: read`; only the deployment job receives `pages: wr
 
 Hash links `#/capital`, `#/risk` and `#/outlook` work on direct load and refresh because Pages serves the same index document. JavaScript/CSS use Vite's `/AI_Money_Flow/` base, and financial JSON fetches/downloads use `import.meta.env.BASE_URL`. For a repository rename, update `vite.config.ts`, the browser-test subpath in `playwright.config.ts`, and the documented public URL together.
 
-This is a public research preview. CI uses `--allow-stale` for archived-data validation so deploying an approved snapshot does not require new extraction; it still checks arithmetic, units, periods, provenance and reconciliations. No timestamps are changed. The site displays original reporting/check dates and flags overdue source checks. Automatic financial refresh remains deferred. Market Risk remains an explicitly labeled prototype; Outlook outputs are conditional calculations.
+This is a public research preview. CI uses `--allow-stale` for archived-data validation so deploying an approved snapshot does not require new extraction; it still checks arithmetic, units, periods, provenance and reconciliations. No timestamps are changed. The site displays original reporting/check dates and flags overdue source checks. Automatic financial refresh remains deferred. Market Risk results remain unavailable without authorized prices; Outlook outputs are conditional calculations.
 
 To retry a failed deployment, fix the reported error/settings and rerun the workflow. A failed build does not invoke deployment. A new successful push replaces the preview; an earlier version can be restored through a reviewed revert commit and redeployment. Do not force push.
 
@@ -99,7 +99,7 @@ Read [docs/data_audit.md](docs/data_audit.md), [docs/methodology.md](docs/method
 
 The approved editorial design, selective translucent controls, native sources modal/popovers, keyboard access and reduced-motion behavior are preserved. Optional Google Fonts use local Georgia/Arial fallbacks. No credentials are needed by the browser.
 
-Production equity ingestion, Market Risk integration/models and scheduled financial refresh remain deferred. The separate Phase 3A authorization adds Outlook only; see its model record below.
+Production equity ingestion, published Market Risk results and scheduled financial refresh remain deferred. Separate Phase 3A/3B authorizations add the Outlook and quantitative risk engines; see their records below.
 
 
 ## Reliability gates (Phase 2A.1)
@@ -110,7 +110,7 @@ Refresh rejects conflicting newer filing evidence, incompatible Data Center defi
 
 ## Risk-free data foundation (Phase 2B.1)
 
-Official FRED DGS3MO annual yield quotes are in `public/data/rates.json`, separate from Capital Flow's unchanged `financials.json`. The initial requested window is 2023-11-20 through 2026-11-27; 752 quotes are available through 2026-11-24. Missing source dates and markers remain null. The Market Risk UI is intentionally unchanged; no daily conversion, Sharpe ratio, equity ingestion or portfolio model runs yet.
+Official FRED DGS3MO annual yield quotes are in `public/data/rates.json`, separate from Capital Flow's unchanged `financials.json`. The initial requested window is 2023-11-20 through 2026-11-27; 752 quotes are available through 2026-11-24. Missing source dates and markers remain null. Ingestion exports annual quotes only. The later Phase 3B engine supports ephemeral daily conversion/Sharpe/portfolio calculations, but production has no authorized equity input and shows no numerical risk results.
 
 ```sh
 # Default: official keyless FRED CSV, three years plus a calendar buffer
@@ -134,3 +134,13 @@ Outlook uses the latest complete four consecutive consolidated NVIDIA quarters, 
 Quarterly revenue starts from TTM revenue / 4. An effective annual run-rate growth assumption converts via `(1+g)^(1/4)-1`; a constant assumed margin gives each quarter's FCF. An effective annual discount rate converts separately via `(1+r)^(1/4)-1`, and each quarter-end FCF is discounted for q=1…4. The displayed four-quarter FCF PV is neither enterprise value nor equity value. The annualized run-rate input differs from total four-quarter revenue growth; both are explained in the UI.
 
 Bull/Base/Bear, sliders, keyboard numeric inputs, reset, charts, source tables and one-at-a-time sensitivity run locally with no repeat data fetch. See [Outlook methodology](docs/outlook-methodology.md) for formulas, exact baseline periods, provenance, timing, fixture tests and the NVIDIA intangible-purchase CapEx limitation. No equity prices, backend, database or Market Risk calculations are involved.
+
+## Market Risk engine (Phase 3B — local acceptance pending)
+
+`src/lib/quant.ts` implements discrete/CCR returns, compounding, arithmetic/geometric returns, consistent 252-session annualization, ddof=1 covariance/correlation, raw beta, excess-return regression alpha, aligned historical Sharpe, portfolio moments and daily-rebalanced returns. `frontier.ts` implements exact three-asset long-only constrained optima and maximum Sharpe with numerical validation/certification. These are historical sample estimates, not future expected returns or allocation recommendations.
+
+The connected simulator recalculates return/volatility/Sharpe and a current-portfolio chart point when validated data is provided. In the shipped App, **no equity dataset is supplied or fetched**: statistics, wealth curves, frontier and optimum remain explicitly unavailable. Allocation, reset, visibility and period requests work with honest feedback. No synthetic market path is drawn in production; fixture-ready simulator behavior is tested in isolation with an explicit test-data badge.
+
+Missing prices/non-overlapping sessions invalidate a window; missing/stale risk-free data withholds Sharpe/alpha/maximum Sharpe without inventing a rate or dropping days. Rates use strictly prior observations, the documented effective-rate approximation and seven-day/72-hour age limits. SEC/FRED JSON and Outlook/Capital Flow calculations are unchanged.
+
+See [Market Risk methodology](docs/market-risk-methodology.md) for exact conventions, solver scope, conditioning limits, alignment and tests; [licensing report](docs/MARKET_DATA_FEASIBILITY.md) for the unresolved production gate. Written rights, actual ticker coverage, corporate-action reconciliation, a verified exchange calendar and publication-time/vintage evidence remain separate requirements. No ingestion, paid account, backend, database, schedule or deployment is included. Stop after Phase 3B for acceptance review.

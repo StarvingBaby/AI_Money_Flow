@@ -13,7 +13,7 @@ function ensure(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(`Price contract rejected: ${message}`)
 }
 
-// Dormant until licensed ingestion is approved. Fixture acceptance is opt-in for tests.
+// Used by the analytics boundary; ingestion remains blocked. Fixtures are test opt-in only.
 export function parsePriceDataset(data: unknown, allowFixture = false): PriceDataset {
   ensure(object(data) && data.schema_version === 1 && data.kind === 'equity_prices' && text(data.dataset_version) && day(data.as_of), 'unsupported schema')
   const tickers = ['NVDA', 'SOXX', 'SPY']
