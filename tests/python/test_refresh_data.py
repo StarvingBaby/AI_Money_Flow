@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.normalize_financials import DataError
-from scripts.refresh_data import ROOT, commit_files, encode, reconcile_financials, reconcile_rates, refresh
+from scripts.refresh_data import ROOT, commit_files, encode, reconcile_financials, reconcile_rates, refresh, safe_error
 from scripts.rates import version
 from scripts.publication import commit, stamp
 
@@ -156,6 +156,13 @@ class RefreshTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_failure_diagnostics_redact_contact_and_credentials(self):
+        with patch.dict(os.environ, {'SEC_USER_AGENT':'test contact@example.org','FRED_API_KEY':'synthetic-test-key'}):
+            result = safe_error(ValueError('test contact@example.org api_key=synthetic-test-key token=other-secret'))
+            for private in ('contact@example.org','synthetic-test-key','other-secret'):
+                self.assertNotIn(private,result)
+            self.assertIn('ValueError',result)
+
     def test_refresh_calls_serial_deploy_without_recursive_push_dependency(self):
         refresh_yaml = (ROOT/'.github/workflows/refresh-data.yml').read_text()
         deploy = (ROOT/'.github/workflows/deploy.yml').read_text()

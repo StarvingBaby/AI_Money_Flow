@@ -9,6 +9,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,6 +24,17 @@ from scripts.rates import validate_rates
 
 def encode(value):
     return (json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode()
+
+
+def safe_error(error):
+    message = str(error)
+    for key in ("SEC_USER_AGENT", "FRED_API_KEY", "GITHUB_TOKEN", "GH_RELEASE_TOKEN"):
+        secret = os.environ.get(key)
+        if secret:
+            message = message.replace(secret, "[redacted]")
+    message = re.sub(r"[^\s@]+@[^\s@]+\.[^\s@]+", "[contact redacted]", message)
+    message = re.sub(r"(?i)(api_key|token|password)=([^&\s]+)", r"\1=[redacted]", message)
+    return f"{type(error).__name__}: {message[:400]}"
 
 
 def fingerprint(row):
@@ -129,10 +141,15 @@ def refresh(output=ROOT / "public/data", now=None):
     configs = json.loads((ROOT / "scripts/config/issuers.json").read_text(encoding="utf-8"))
     # Fixed historical start preserves independent reconciliations and all
     # approved observations instead of allowing a daily rolling cutoff.
-    envelopes = {issuer: download_json(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{config["cik"]}.json', ROOT / ".data-cache" / f"{issuer}.json") for issuer, config in configs.items()}
+    envelopes = {}
+    for issuer, config in configs.items():
+        print(f"Checking SEC Company Facts: {issuer}", flush=True)
+        envelopes[issuer] = download_json(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{config["cik"]}.json', ROOT / ".data-cache" / f"{issuer}.json")
     as_of = now.date().isoformat()
+    print("Normalizing and validating fresh SEC evidence", flush=True)
     candidate = build_dataset(envelopes, configs, ROOT / "data/manual/nvidia_data_center.csv", ROOT / "data/manual/reconciliations.json", min(c["from"] for c in old_financials["coverage"].values()), as_of)
     validate_dataset(candidate, now=now)  # Fresh network inputs, before retaining historical retrieval times.
+    print("Checking official FRED DGS3MO CSV", flush=True)
     rate_envelope = fetch_rates(old_rates["requested_start"], as_of, "csv", "curl")
     rate_candidate = build_rates(rate_envelope, old_rates["requested_start"], as_of, now=now)
     financials, financial_revisions = reconcile_financials(old_financials, candidate, checked)
@@ -166,9 +183,9 @@ def main():
     args = parser.parse_args()
     try:
         print(json.dumps(refresh(args.output)))
-    except (ValueError, KeyError, TypeError, OSError, RuntimeError):
+    except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
         # Source exceptions may contain request headers or contact information.
-        raise SystemExit("Refresh rejected: fetch, normalization or integrity gate failed. Prior release retained; inspect sources locally without logging credentials.") from None
+        raise SystemExit(f"Refresh rejected; prior release retained. {safe_error(error)}") from None
 
 
 if __name__ == "__main__":
