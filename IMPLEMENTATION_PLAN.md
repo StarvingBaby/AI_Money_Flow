@@ -1,6 +1,6 @@
 # AI Money Flow — Implementation Plan
 
-Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 3A deployed; Phase 3B quantitative engine implemented locally for acceptance. Production equity ingestion, published Market Risk results and scheduling remain blocked/deferred.**
+Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 3B committed/deployed; Phase 4A automated SEC/FRED refresh implemented. Production equity ingestion and published Market Risk results remain licensing-blocked. Live verification is recorded below.**
 
 ## 1. Inspection and scope decisions
 
@@ -288,3 +288,14 @@ Completed:
 Methodology and numerical limits: `docs/market-risk-methodology.md`. Licensing gates and actual provider/event/calendar/vintage verification remain mandatory before production data injection. Permission booleans do not themselves establish legal rights. Latest-revised histories are not a point-in-time backtest. No SEC/FRED observations or Capital Flow/Outlook calculation/page implementations changed. Stop locally after Phase 3B for acceptance; no commit/push is requested for this phase.
 
 Final verification: **47 Python tests, 60 frontend tests and 19 Chrome Playwright tests passed**, plus ESLint, TypeScript/Vite production build, SEC validation and FRED validation. The final future-calendar guard additionally passed all eight risk-data tests. Browser checks cover 375/768/1440px, keyboard controls/reset, unavailable production statistics, existing Capital Flow/Outlook behavior and broken repository asset-path detection. Desktop/mobile Market Risk screenshots were visually inspected. `git diff --check` passed. Source JSON compares unchanged with HEAD; both public datasets match packaged `dist/data/` byte-for-byte. No test fixture imports are present in `src/` or `public/`; no test fixture payload or common secret patterns were found in the bundle. Build output, local environments, dependencies and verification artifacts remain ignored. No equity acquisition, workflow change, commit, push or deployment was performed.
+
+
+## 13. Phase 4A ? automated official-source refresh (November 30, 2026)
+
+- Added timezone-aware daily 20:15 New York refresh plus manual dispatch, calling the shared reusable Pages workflow under one publication lock. Bot data commits continue directly to deployment; no PAT, recursive trigger or force push.
+- Added paired SEC/FRED orchestration, fresh-candidate validation, all-or-nothing publication, retained first-retrieved lineage/history, no-change dataset determinism, explicit compatible filing/quote revision audit, and protected manual disclosure dates.
+- Added version-matched source checks and independent source/reporting/manual dates in the existing Sources dialog. Release completion comes from the public successful Actions run, with an honest unavailable state if unconfirmed. Existing design, models and market-data licensing gate are preserved.
+- Added offline failure/rollback/revision/workflow tests and frontend/browser freshness regressions. Existing accounting mutation tests use a controlled in-memory source clock after validating the actual archive, so legitimately retained older source evidence cannot break future refreshed releases.
+- Operations, setup and recovery: `docs/automated-refresh.md`. Required secret: `SEC_USER_AGENT`; keyless official FRED CSV.
+
+Verification: local 61 Python, 62 frontend and 21 Chrome browser tests, lint, production build and both archived-data validators. Live scratch fetch succeeded for SEC/FRED without changing production financial JSON. Final GitHub execution evidence follows. No Phase 4B or additional models are authorized.

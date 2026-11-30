@@ -4,6 +4,14 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      refresh_data:
+        type: boolean
+        default: false
+    secrets:
+      SEC_USER_AGENT:
+        required: false
 
 permissions:
   contents: read
@@ -18,11 +26,18 @@ jobs:
     name: Validate and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.release.outputs.revision }}
     steps:
       - name: Check out current revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # Resolve the latest branch after acquiring the shared Pages lock.
+          # Never deploy an older queued push over a more recent data release.
+          ref: master
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -37,6 +52,12 @@ jobs:
 
       - name: Install locked frontend dependencies
         run: npm ci
+
+      - name: Refresh both official sources as one validated release
+        if: inputs.refresh_data == true
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m scripts.refresh_data
 
       - name: Test accounting and data-integrity rules
         run: python -m unittest discover -s tests/python -v
@@ -59,6 +80,9 @@ jobs:
       - name: Build static application
         run: npm run build
 
+      - name: Add publication receipt reference
+        run: python -m scripts.publication stamp
+
       - name: Install browser for regression tests
         run: npx playwright install --with-deps chrome
 
@@ -69,6 +93,16 @@ jobs:
         run: |
           cmp public/data/financials.json dist/data/financials.json
           cmp public/data/rates.json dist/data/rates.json
+          cmp public/data/status.json dist/data/status.json
+
+      # The GITHUB_TOKEN push intentionally does not start another workflow.
+      # This run itself continues to Pages only after all checks and the push.
+      - name: Commit validated refreshed data without force or rebase
+        id: release
+        env:
+          GH_RELEASE_TOKEN: ${{ github.token }}
+          REFRESH_DATA: ${{ inputs.refresh_data }}
+        run: python -m scripts.publication commit
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
@@ -94,3 +128,14 @@ jobs:
       - name: Deploy uploaded artifact
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+      - name: Verify public release and repository assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          git init --quiet verification
+          git -C verification remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C verification fetch --depth=1 origin '${{ needs.build.outputs.revision }}'
+          git -C verification checkout --quiet FETCH_HEAD
+          cd verification
+          python -m scripts.publication verify

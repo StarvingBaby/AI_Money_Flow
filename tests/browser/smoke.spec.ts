@@ -258,3 +258,26 @@ test('Market Risk keeps production statistics unavailable while allocation and w
   await expect(page.getByLabel('SPY weight', { exact: true })).toHaveText('40%')
   expect(equityRequests).toEqual([])
 })
+
+test('source checks, reporting periods and successful publication stay distinct', async ({ page }) => {
+  const status = JSON.parse(readFileSync('public/data/status.json','utf8'))
+  await page.route('**/data/publication.json', route => route.fulfill({ json: { schema_version:1,repository:'StarvingBaby/AI_Money_Flow',run_id:'123' } }))
+  await page.route('https://api.github.com/repos/StarvingBaby/AI_Money_Flow/actions/runs/123', route => route.fulfill({ json: { status:'completed',conclusion:'success',updated_at:'2026-11-27T12:00:00Z' } }))
+  await page.goto('./#/capital')
+  await page.getByRole('button', { name:'Data & methodology',exact:true }).click()
+  await expect(page.getByRole('dialog')).toContainText(`Latest FRED observation${status.fred.latest_observation_date}`)
+  await expect(page.getByRole('dialog')).toContainText('release completion): 2026-11-27T12:00:00Z')
+  await expect(page.getByRole('dialog')).toContainText(status.nvidia_data_center.manual_verified_at)
+  await page.route('https://api.github.com/repos/StarvingBaby/AI_Money_Flow/actions/runs/123', route => route.fulfill({ json: { status:'completed',conclusion:'failure',updated_at:'2026-11-27T12:00:00Z' } }))
+  await page.reload()
+  await page.getByRole('button', { name:'Data & methodology',exact:true }).click()
+  await expect(page.getByRole('dialog')).toContainText('Not confirmed')
+})
+
+test('malformed source status cannot blank the financial application', async ({ page }) => {
+  await page.route('**/data/status.json', route => route.fulfill({ json:{ schema_version:1,sec:null } }))
+  await page.goto('./#/capital')
+  await expect(page.locator('main')).toContainText('Download source-traceable JSON')
+  await page.getByRole('button', { name:'Data & methodology',exact:true }).click()
+  await expect(page.getByRole('dialog')).toContainText('Source status metadata is invalid')
+})

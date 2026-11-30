@@ -16,7 +16,7 @@ const flowNotes = [
 
 const issuerByName: Record<string, Issuer> = { Microsoft: 'MSFT', Alphabet: 'GOOGL', Meta: 'META' }
 
-export function CapitalFlow({ financials }: { financials: FinancialState }) {
+export function CapitalFlow({ financials, sourceCheckedAt }: { financials: FinancialState; sourceCheckedAt?: string }) {
   const [metric, setMetric] = useState<typeof metrics[number]>('Cash CapEx')
   const [period, setPeriod] = useState('3Y')
   const [companies, setCompanies] = useState(['Microsoft', 'Alphabet', 'Meta'])
@@ -77,12 +77,12 @@ export function CapitalFlow({ financials }: { financials: FinancialState }) {
         {financials.status === 'loading' && <div className="data-message" role="status">Loading validated financial statements…</div>}
         {financials.status === 'error' && <div className="data-message" role="alert"><EmptyState title="Financial data is unavailable">{financials.message} No illustrative fallback is used. Reload the page to retry.</EmptyState></div>}
         {dataset && <>
-          {datasetIsStale(dataset.last_successful_update) && <p className="data-warning" role="note">This financial snapshot was checked more than 72 hours ago. Values retain their original reporting dates; the source check is overdue.</p>}
+          {datasetIsStale(sourceCheckedAt ?? dataset.last_successful_update) && <p className="data-warning" role="note">This financial snapshot was checked more than 72 hours ago. Values retain their original reporting dates; the source check is overdue.</p>}
           <div className="two-charts">
             <FinancialChart title={`Hyperscaler ${metric === 'Cash CapEx' ? 'investment' : metric}`} subtitle={`${companies.join(', ') || 'No companies selected'} · cash PPE only`} rows={rows} series={companies.map(name => ({ key: name, label: name, color: companyColors[name] }))} unit={metric === 'Cash CapEx' ? '$bn' : metric === 'CapEx / Revenue' ? '%' : 'x'} area={metric === 'Cash CapEx'} />
             <FinancialChart title="NVIDIA Data Center revenue" subtitle="Official market-platform disclosure · manually verified" rows={dcRows} series={[{ key: 'NVIDIA', label: 'Data Center', color: companyColors.NVIDIA }]} unit="$bn" />
           </div>
-          <div className="source-line"><span>SEC Company Facts + NVIDIA IR · USD</span><span>Source check: {dataset.last_successful_update}</span><a href={`${import.meta.env.BASE_URL}data/financials.json`} target="_blank" rel="noreferrer">Download source-traceable JSON</a></div>
+          <div className="source-line"><span>SEC Company Facts + NVIDIA IR · USD</span><span>Source check: {sourceCheckedAt ?? dataset.last_successful_update}</span><a href={`${import.meta.env.BASE_URL}data/financials.json`} target="_blank" rel="noreferrer">Download source-traceable JSON</a></div>
           <Note title="Coverage, definitions & data-quality notes"><ul>{Object.entries(dataset.coverage).map(([issuer, info]) => <li key={issuer}><strong>{issuer}</strong>: {info.quarters} quarters, {info.from} through {info.through}. {info.capex_note}</li>)}</ul><p>Data Center coverage: {dc.filter(r => r.value !== null).length} verified observations in this window; {dc.find(r => r.value !== null)?.period_end ?? 'N/A'} through {dc.filter(r => r.value !== null).at(-1)?.period_end ?? 'N/A'}. Definition: {definition}. Manual verification: {verificationDates.join('; ') || 'N/A'}.</p><ul>{dataset.warnings.map(note => <li key={note}>{note}</li>)}</ul><p>Missing observations remain N/A. Series keep exact quarter end dates; NVIDIA fiscal quarters are not silently aligned to calendar quarters. Stacked CapEx represents selected-company cash spending, not payments to NVIDIA.</p></Note>
           <Note title="NVIDIA cash conversion — research view"><FinancialChart title="From revenue to cash" subtitle="NVIDIA CapEx includes intangible purchases; see comparability exception" rows={cashRows} series={['revenue', 'operating_cash_flow', 'cash_capex', 'free_cash_flow'].map(key => ({ key, label: key.replaceAll('_', ' '), color: companyColors[key] }))} unit="$bn" /><p className="small-copy">Free cash flow is calculated as operating cash flow minus cash CapEx. It differs from NVIDIA’s company-defined FCF, which also subtracts separate principal payments.</p></Note>
           <Note title="Financial records & original source evidence"><FinancialEvidence data={dataset} records={evidence} /></Note>

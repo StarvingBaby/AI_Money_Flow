@@ -1,0 +1,23 @@
+name: Refresh official financial data
+
+on:
+  schedule:
+    - cron: '15 20 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-and-deploy:
+    if: github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      refresh_data: true
+    secrets:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write

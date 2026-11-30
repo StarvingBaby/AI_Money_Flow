@@ -155,6 +155,12 @@ class SnapshotValidationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.snapshot = json.loads((ROOT / "public/data/financials.json").read_text(encoding="utf-8"))
         cls.now = datetime.fromisoformat(cls.snapshot["last_successful_update"]) + timedelta(hours=1)
+        # A refreshed release may retain first-retrieved historical evidence.
+        # Validate that real archive, then give the test-only mutation copy a
+        # controlled fresh source clock for the separate freshness failure cases.
+        validate_dataset(cls.snapshot, now=cls.now, allow_stale=True)
+        for source in cls.snapshot["source_observations"]:
+            source["retrieved_at"] = cls.snapshot["last_successful_update"]
 
     def validate(self, data):
         return validate_dataset(data, now=self.now)
