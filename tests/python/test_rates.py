@@ -27,6 +27,19 @@ def envelope(body=None):
 
 
 class RatesTests(unittest.TestCase):
+    def test_curl_body_excludes_diagnostic_status_and_errors_are_redacted(self):
+        body = envelope()['body'].encode()
+        with patch('scripts.refresh_rates.subprocess.run') as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = body + b'\n200'
+            result = fetch_rates(START,END,'csv','curl')
+            self.assertEqual(result['body'].encode(),body)
+            self.assertEqual(result['sha256'],hashlib.sha256(body).hexdigest())
+            run.return_value.returncode = 22
+            run.return_value.stdout = b'\n403'
+            with patch('scripts.refresh_rates.time.sleep'), self.assertRaisesRegex(DataError,'HTTP 403'):
+                fetch_rates(START,END,'csv','curl')
+
     def setUp(self):
         self.data = build_rates(envelope(), START, END, now=NOW)
 

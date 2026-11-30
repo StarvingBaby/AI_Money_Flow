@@ -36,14 +36,16 @@ def fetch_rates(start, end, transport="csv", http_client="urllib"):
             raise DataError("Set FRED_API_KEY in the process environment or an Actions secret for API transport")
         request_url += "&" + urlencode({"api_key": key})
     # Never persist/log the authenticated URL or raw exception (which can contain it).
+    failure = "connection failure"
     for attempt in range(3):
         retry = True
         try:
             if http_client == "curl":
-                response = subprocess.run(["curl", "--fail", "--silent", "--show-error", "--max-time", "20", "--user-agent", "AI-Money-Flow-university-research/1.0", request_url], capture_output=True, timeout=25)
+                response = subprocess.run(["curl", "--fail", "--silent", "--show-error", "--max-time", "20", "--write-out", "\n%{http_code}", "--user-agent", "AI-Money-Flow-university-research/1.0", request_url], capture_output=True, timeout=25)
+                body, _, status = response.stdout.rpartition(b"\n")
                 if response.returncode:
+                    failure = f"curl exit {response.returncode}, HTTP {status.decode('ascii', errors='ignore')[:3]}"
                     raise OSError("CSV transfer failed")
-                body = response.stdout
             elif http_client == "urllib":
                 with urlopen(Request(request_url, headers={"User-Agent": "AI-Money-Flow-university-research/1.0", "Accept-Encoding": "identity"}), timeout=20) as response:
                     body = response.read(5_000_001)
@@ -54,11 +56,12 @@ def fetch_rates(start, end, transport="csv", http_client="urllib"):
             return {"url": url, "transport": transport, "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                     "sha256": hashlib.sha256(body).hexdigest(), "body": body.decode("utf-8")}
         except HTTPError as error:
+            failure = f"HTTP {error.code}"
             retry = error.code in (429, 500, 502, 503, 504)
         except (URLError, TimeoutError, OSError, subprocess.TimeoutExpired):
             pass
         if not retry or attempt == 2:
-            raise DataError("FRED request failed; no rates dataset published (credentials/URLs suppressed)") from None
+            raise DataError(f"FRED request failed ({failure}); no rates dataset published (credentials/URLs suppressed)") from None
         time.sleep(2 ** attempt)
     raise DataError("FRED fetch failed")
 

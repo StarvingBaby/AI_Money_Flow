@@ -150,7 +150,7 @@ def refresh(output=ROOT / "public/data", now=None):
     candidate = build_dataset(envelopes, configs, ROOT / "data/manual/nvidia_data_center.csv", ROOT / "data/manual/reconciliations.json", min(c["from"] for c in old_financials["coverage"].values()), as_of)
     validate_dataset(candidate, now=now)  # Fresh network inputs, before retaining historical retrieval times.
     print("Checking official FRED DGS3MO CSV", flush=True)
-    rate_envelope = fetch_rates(old_rates["requested_start"], as_of, "csv", "curl")
+    rate_envelope = fetch_rates(old_rates["requested_start"], as_of, "csv", "urllib")
     rate_candidate = build_rates(rate_envelope, old_rates["requested_start"], as_of, now=now)
     financials, financial_revisions = reconcile_financials(old_financials, candidate, checked)
     rates, rate_revisions = reconcile_rates(old_rates, rate_candidate, checked)
