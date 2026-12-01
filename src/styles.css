@@ -301,3 +301,25 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 3px sol
   .footer { font-size: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+/* Research instruments share the publication grid; glass stays on controls. */
+.research-lens { padding: 1.4rem 0 .5rem; }
+.research-lens h2 { font-size: clamp(1.65rem, 2.4vw, 2.3rem); margin: 1rem 0 .65rem; max-width: 35ch; }
+.lens-instrument { width: fit-content; max-width: 100%; }
+.lens-instrument .segments, .comparison-modes { display: flex; flex-wrap: wrap; max-width: 100%; }
+.capital-research .toolbar .segments { flex-wrap: wrap; }
+.comparison-modes button:disabled { opacity: .5; cursor: not-allowed; }
+.growth-comparison { padding: 1rem 0; }
+.baseline-disclosure { border-left: 2px solid var(--blue); padding-left: 1rem; font-size: .84rem; line-height: 1.65; }
+.research-insight { border-block: 1px solid var(--border); padding: 1.4rem 0; margin: 1.5rem 0; }
+.research-insight h2 { font-size: 2rem; margin: .7rem 0; }
+.research-insight h3 { font-family: inherit; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; margin: 1.3rem 0 .6rem; }
+.research-insight p { max-width: 78ch; }
+@media (max-width: 600px) {
+  .lens-instrument, .comparison-modes { width: 100%; }
+  .lens-instrument .segments button, .comparison-modes button { flex: 1 1 100%; white-space: normal; }
+  .capital-research .toolbar .segments button { white-space: normal; }
+}
+
+.alignment-table { min-width: 680px; }
+.alignment-table th, .alignment-table td { white-space: nowrap; }

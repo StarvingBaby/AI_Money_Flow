@@ -281,3 +281,74 @@ test('malformed source status cannot blank the financial application', async ({ 
   await page.getByRole('button', { name:'Data & methodology',exact:true }).click()
   await expect(page.getByRole('dialog')).toContainText('Source status metadata is invalid')
 })
+
+for (const width of [375, 768, 1440]) {
+  test(`Research lenses preserve selections and disclose comparison periods at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({width,height:1000})
+    let financialRequests = 0
+    page.on('request',request => { if (request.url().endsWith('/data/financials.json')) financialRequests++ })
+    await page.goto('./#/capital')
+    await expect(page.getByTestId('research-observation')).toContainText('cash CapEx was')
+    const lens = page.getByRole('group',{name:'Research Lens',exact:true})
+    const coverage = lens.getByRole('button',{name:'Cash Flow Coverage',exact:true})
+    await coverage.focus(); await page.keyboard.press('Enter')
+    await expect(coverage).toHaveAttribute('aria-pressed','true')
+    await expect(page.getByTestId('research-observation')).toContainText('lowest OCF / CapEx coverage')
+    await page.getByRole('button',{name:'FCF Margin',exact:true}).click()
+    await page.getByRole('button',{name:'1Y',exact:true}).click()
+    await page.getByRole('group',{name:'Visible chart series'}).getByRole('button',{name:/Meta/}).click()
+    await lens.getByRole('button',{name:'Growth Comparison',exact:true}).click()
+    await expect(page.getByTestId('growth-baseline')).toContainText('Each index uses its own baseline amount = 100')
+    await expect(page.getByRole('region',{name:'Indexed growth comparison'})).toContainText('2 of 3 tracked funding companies selected')
+    const modes = page.getByRole('group',{name:'Growth comparison view'})
+    for (const mode of ['Absolute Values','Indexed Growth (Base = 100)','YoY Growth (%)']) {
+      await modes.getByRole('button',{name:mode,exact:true}).click()
+      await expect(modes.getByRole('button',{name:mode,exact:true})).toHaveAttribute('aria-pressed','true')
+    }
+    await page.getByText('Inspect calendar alignment & source periods',{exact:true}).click()
+    await expect(page.getByRole('table',{name:/Actual reporting periods behind calendar anchors/})).toBeVisible()
+    if (width === 375) {
+      const scroll = page.getByRole('region',{name:'Reporting-period alignment table; scroll horizontally'})
+      await scroll.focus(); await page.keyboard.press('ArrowRight')
+      await expect.poll(() => scroll.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.evaluate(() => window.scrollTo(0,0))
+    await page.screenshot({path:`artifacts/research-growth-${width}.png`,fullPage:true})
+    await coverage.click()
+    await expect(page.getByRole('button',{name:'FCF Margin',exact:true})).toHaveAttribute('aria-pressed','true')
+    await expect(page.getByRole('button',{name:'1Y',exact:true})).toHaveAttribute('aria-pressed','true')
+    expect(financialRequests).toBe(1)
+  })
+}
+
+test('growth comparison marks missing cohort periods without filling them', async ({ page }) => {
+  const missing = structuredClone(snapshot)
+  for (const row of missing.records) if (row.issuer==='META' && row.period_end==='2025-06-30' && ['cash_capex','free_cash_flow'].includes(row.metric)) { row.value=null; row.missing_reason='Missing observation in browser test' }
+  await page.route('**/data/financials.json', route => route.fulfill({json:missing}))
+  await page.goto('./#/capital')
+  await page.getByRole('group',{name:'Research Lens',exact:true}).getByRole('button',{name:'Growth Comparison',exact:true}).click()
+  const comparison = page.getByRole('region',{name:'Indexed growth comparison'})
+  await expect(comparison).toContainText('Incomplete or incompatible pairs — both plotted values withheld: 2025-06-30')
+  await comparison.getByText('View chart values as a table',{exact:true}).click()
+  const row = page.getByRole('table',{name:/Investment and supplier growth/}).getByRole('row').filter({hasText:'2025-06-30'})
+  await expect(row).toContainText('N/A')
+  await expect(row.getByRole('cell')).toHaveCount(2)
+  await expect(row.getByRole('cell').first()).toHaveText('N/A')
+  await expect(row.getByRole('cell').last()).toHaveText('N/A')
+})
+
+test('refreshing with missing revenue invalidates the dependent ranking', async ({ page }) => {
+  await page.goto('./#/capital')
+  await page.getByRole('button',{name:'CapEx / Revenue',exact:true}).click()
+  await expect(page.getByTestId('research-observation')).toContainText('has the highest')
+  const missing = structuredClone(snapshot)
+  const latest = missing.coverage.META.through
+  const row = missing.records.find((r: {issuer:string;metric:string;period_end:string}) => r.issuer==='META' && r.metric==='revenue' && r.period_end===latest)!
+  row.value=null; row.missing_reason='Revenue unavailable in a refreshed test response'
+  await page.route('**/data/financials.json', route => route.fulfill({json:missing}))
+  await page.reload()
+  await page.getByRole('button',{name:'CapEx / Revenue',exact:true}).click()
+  await expect(page.getByTestId('research-observation')).toContainText('comparison is withheld')
+  await expect(page.getByTestId('research-observation')).not.toContainText('has the highest')
+})

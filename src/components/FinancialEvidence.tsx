@@ -1,5 +1,14 @@
 import { formatUsd, sourceInputs } from '../lib/financialData'
+import { useState } from 'react'
 import type { FinancialDataset, FinancialRecord } from '../types/financials'
+
+// Large source tables are populated only when requested. Keep native details
+// keyboard behavior and the existing visual treatment without rendering two
+// hidden lineage tables on every research-control change.
+export function FinancialEvidenceNote({ title, data, records }: { title: string; data: FinancialDataset; records: FinancialRecord[] }) {
+  const [expanded, setExpanded] = useState(false)
+  return <details className="research-note" onToggle={event => setExpanded(event.currentTarget.open)}><summary>{title}<span aria-hidden="true" className="expand-mark" /></summary>{expanded && <div className="note-body"><FinancialEvidence data={data} records={records} /></div>}</details>
+}
 
 export function FinancialEvidence({ data, records }: { data: FinancialDataset; records: FinancialRecord[] }) {
   return <div className="table-scroll"><table className="evidence-table"><caption>Exact reporting periods, original observations and calculation lineage · raw USD</caption><thead><tr><th scope="col">Issuer / period</th><th scope="col">Metric</th><th scope="col">Value / provenance</th><th scope="col">Evidence</th></tr></thead><tbody>{records.map(row => <tr key={row.record_id}>

@@ -1,6 +1,6 @@
 # AI Money Flow — Implementation Plan
 
-Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 3B committed/deployed; Phase 4A automated SEC/FRED refresh implemented. Production equity ingestion and published Market Risk results remain licensing-blocked. Live verification is recorded below.**
+Phase 0 planning baseline: November 26, 2026 (America/New_York). Deadline from PRD: December 13, 2026. Status: **Phase 4A deployed; Phase 4B research lenses and financial interpretations implemented; financial/UI acceptance PASS, release authorized. Production equity ingestion and published Market Risk results remain licensing-blocked.**
 
 ## 1. Inspection and scope decisions
 
@@ -302,3 +302,17 @@ Verification: local 63 Python, 62 frontend and 21 Chrome browser tests, lint, pr
 
 
 Phase 4A live result: **PASS** ? [manual refresh/deployment 46522886843](https://github.com/StarvingBaby/AI_Money_Flow/actions/runs/46522886843), completed 2026-11-30T22:04:07Z. Bot commit `b18a271` updated only rates/status; FRED now has 754 reported quotes, latest 2026-11-27. SEC financial JSON is unchanged from Phase 3B; Data Center manual verification and models remain unchanged. The runner curl CSV path failed safely in the first two attempts; the existing standard Python CSV client succeeded without credentials or weaker validation. Failure diagnostics now identify stages and safe HTTP statuses while redacting contact/secrets. Full evidence and failure history: `docs/automated-refresh.md`. Daily cron execution has not yet been observed.
+
+
+## 14. Phase 4B ? research instruments and financial interpretation
+
+November 30, 2026. Implemented three Capital Flow lenses with retained company/history state and per-lens metrics; company-wide cash CapEx/intensity/YoY, cash-flow coverage/OCF/FCF/margin, and descriptive investment-versus-Data-Center comparisons. Pure calculations live in `src/lib/research.ts`, deterministic interpretations in `researchInsights.ts`; no API narrative generator, new model or data acquisition is added.
+
+Comparison uses the immediately preceding calendar quarter-end, a maximum 35-day NVIDIA lag, and majority overlap of actual reporting intervals. A common earliest positive pair establishes separate series baselines. Missing/zero denominators, incompatible definitions, incomplete cohorts and unsupported YoY remain unavailable. Missing interior anchors remain gaps; newer unmatched observations are explicitly disclosed. Absolute views remain valid without a positive index baseline. Raw periods, amounts, source lineage and definitions stay accessible. Evidence tables populate on demand without changing their design or keyboard behavior.
+
+Dated findings and next-year conditional implications: `docs/research-findings.md`. Current snapshot: Meta intensity 52.54%; Alphabet coverage 0.82x with negative project FCF; three-company CapEx / Data Center indices 424.55 / 476.93 over 11 explicitly offset pairs. These are observations/interpretations, not AI-specific ROI, payment attribution, causal evidence or forecasts. Live narratives recompute from loaded data/selection; the report is a dated snapshot.
+
+Focused acceptance and release authorization: `docs/research-acceptance.md`. Independent 45-digit Decimal audit reconstructs all 320 populated records from stored original inputs and reconciles 252 narrative configurations. Run `npm test` then `python -m tests.research_audit` to reproduce the current snapshot audit. Targeted missing-data, bad-unit/period, zero-baseline, definition-version, refresh/re-render, keyboard, mobile and all-page regression cases are included. No SEC/FRED/status JSON, ingestion/refresh/deploy workflows, approved Outlook calculations or Market Risk implementation changed. Release results are reported after the existing deployment workflow finishes; stop after Phase 4B.
+
+
+Phase 4B focused acceptance: **PASS** after confirmed Phase 4B fixes, 63 Python / 82 frontend / 26 Chrome browser checks, lint, TypeScript/production build, both archive validators and a 252-case independent Decimal audit. Mobile table arrow-key scrolling was separately rechecked at 375px; all three research viewport checks passed. Financial/FRED/status datasets are unchanged and packaged identically; refresh/deploy workflows and Market Risk/Outlook implementations are unchanged. `docs/research-acceptance.md` records the three supported findings, actual fiscal/calendar offsets, corrections and remaining limits. This later acceptance instruction authorizes commit/push and existing Pages deployment on PASS, superseding the initial local-only handoff. No next phase is authorized.

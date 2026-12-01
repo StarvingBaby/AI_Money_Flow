@@ -151,3 +151,10 @@ See [Market Risk methodology](docs/market-risk-methodology.md) for exact convent
 SEC financials and FRED DGS3MO now have a daily **8:15 PM America/New_York** refresh workflow with manual dispatch. Configure the repository Actions secret **SEC_USER_AGENT** with a descriptive project name and genuine contact email. FRED uses official CSV and needs no API key. See [automated refresh operations](docs/automated-refresh.md) for configuration, safe publication, source/publication timestamps and recovery.
 
 Refresh fetches/validates both sources before publication, rejects historical data loss, preserves unchanged datasets and manual Data Center verification, and audits compatible revisions. The same reusable workflow tests/builds, commits only validated JSON with GITHUB_TOKEN and directly deploys Pages; it does not depend on a bot push triggering deployment. No new backend, model or price provider is added. Earlier phase descriptions of manual-only refresh are historical and superseded here.
+
+
+## Phase 4B ? evidence-backed research
+
+Capital Flow now offers Investment Intensity, Cash Flow Coverage and Growth Comparison research instruments. Company/history selections persist, while formulas, chart units and finding evidence follow the selected question. Comparisons use explicitly disclosed actual-date pairing, separate positive index baselines, compatible fiscal-quarter YoY inputs and complete selected-company cohorts. Missing data never becomes zero or an inferred total.
+
+See [dated research findings](docs/research-findings.md) and [financial acceptance](docs/research-acceptance.md). UI interpretations are deterministic calculations on the loaded validated snapshot, with original sources and methodological limits. The dated report is not automatically rewritten by daily refreshes. For an independent Decimal/lineage audit of the current snapshot, run `npm test` followed by `python -m tests.research_audit`. Existing SEC/FRED automation and the Market Risk licensing gate are unchanged.
