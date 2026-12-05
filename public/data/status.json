@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "last_successful_source_check": "2026-12-04T01:59:31+00:00",
+  "last_successful_source_check": "2026-12-05T09:03:36+00:00",
   "sec": {
-    "checked_at": "2026-12-04T01:59:31+00:00",
+    "checked_at": "2026-12-05T09:03:36+00:00",
     "latest_periods": {
       "NVDA": "2026-07-26",
       "MSFT": "2026-09-30",
@@ -12,9 +12,9 @@
     "dataset_version": "c1357aa147de243a"
   },
   "fred": {
-    "checked_at": "2026-12-04T01:59:31+00:00",
-    "latest_observation_date": "2026-12-02",
-    "dataset_version": "60fdc1da4f473fa6"
+    "checked_at": "2026-12-05T09:03:36+00:00",
+    "latest_observation_date": "2026-12-03",
+    "dataset_version": "d8b5fb7f33e02292"
   },
   "nvidia_data_center": {
     "manual_verified_at": "2026-11-27T04:55:04+00:00",
@@ -25,7 +25,7 @@
     "MSFT": "8c1903c041f5c27e86ed15f37debb1f41882b7904bba129ef9edc76478b1e8ea",
     "GOOGL": "e4b7685f57b8d6fc9be74c23dc891dfd81de5716d0551338914385fa11bf43a6",
     "META": "f8e539cea9d363752df2f9bb33078c19ae897ff7f34d49fe4d9a732d032b94f7",
-    "DGS3MO": "0c3c8f212492a06b43ff7d733af51e203f70a3d0815377e306bd5b0087f5a1b5"
+    "DGS3MO": "39e50ae8a2a04cbe5f28bfd91aed97e406ebfb1c18049c46862ca50c697f02f1"
   },
   "revisions": []
 }
