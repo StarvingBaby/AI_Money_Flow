@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "last_successful_source_check": "2026-12-06T08:51:51+00:00",
+  "last_successful_source_check": "2026-12-07T09:50:54+00:00",
   "sec": {
-    "checked_at": "2026-12-06T08:51:51+00:00",
+    "checked_at": "2026-12-07T09:50:54+00:00",
     "latest_periods": {
       "NVDA": "2026-07-26",
       "MSFT": "2026-09-30",
@@ -12,7 +12,7 @@
     "dataset_version": "c1357aa147de243a"
   },
   "fred": {
-    "checked_at": "2026-12-06T08:51:51+00:00",
+    "checked_at": "2026-12-07T09:50:54+00:00",
     "latest_observation_date": "2026-12-03",
     "dataset_version": "d8b5fb7f33e02292"
   },
