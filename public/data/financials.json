@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "dataset_version": "c1357aa147de243a",
-  "as_of": "2026-11-26",
-  "last_successful_update": "2026-11-27T04:50:24+00:00",
-  "generated_at": "2026-11-27T05:13:17+00:00",
+  "dataset_version": "6d2b4f7f1b81063a",
+  "as_of": "2026-12-11",
+  "last_successful_update": "2026-12-11T16:24:45+00:00",
+  "generated_at": "2026-12-11T16:24:47+00:00",
   "coverage": {
     "NVDA": {
       "from": "2022-01-30",
-      "through": "2026-07-26",
-      "quarters": 19,
+      "through": "2026-10-25",
+      "quarters": 20,
       "concepts": {
         "revenue": [
           "us-gaap:Revenues"
@@ -79,32 +79,31 @@
     "NVDA 2022-05-01 cash_capex: Standalone or compatible cumulative source is missing",
     "NVDA 2022-07-31 cash_capex: Standalone or compatible cumulative source is missing",
     "NVDA 2022-10-30 cash_capex: Preceding cumulative period is missing",
-    "GOOGL 2023-12-31 revenue: Incompatible cumulative fiscal start or concept",
-    "NVIDIA Data Center disclosure is newer than consolidated Company Facts coverage; the series have different as-of periods"
+    "GOOGL 2023-12-31 revenue: Incompatible cumulative fiscal start or concept"
   ],
   "source_snapshots": [
     {
       "issuer": "NVDA",
       "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
-      "retrieved_at": "2026-11-27T04:50:24+00:00",
-      "sha256": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff"
+      "retrieved_at": "2026-12-11T16:24:45+00:00",
+      "sha256": "7988499a02062e73c52c5e49154dcd9c69f82a1d0809af3b5432f087e701de66"
     },
     {
       "issuer": "MSFT",
       "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
-      "retrieved_at": "2026-11-27T04:50:26+00:00",
+      "retrieved_at": "2026-12-11T16:24:46+00:00",
       "sha256": "8c1903c041f5c27e86ed15f37debb1f41882b7904bba129ef9edc76478b1e8ea"
     },
     {
       "issuer": "GOOGL",
       "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
-      "retrieved_at": "2026-11-27T04:50:28+00:00",
+      "retrieved_at": "2026-12-11T16:24:47+00:00",
       "sha256": "e4b7685f57b8d6fc9be74c23dc891dfd81de5716d0551338914385fa11bf43a6"
     },
     {
       "issuer": "META",
       "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json",
-      "retrieved_at": "2026-11-27T04:50:29+00:00",
+      "retrieved_at": "2026-12-11T16:24:47+00:00",
       "sha256": "f8e539cea9d363752df2f9bb33078c19ae897ff7f34d49fe4d9a732d032b94f7"
     }
   ],
@@ -7986,18 +7985,18 @@
       "period_type": "quarter",
       "fiscal_year": 2026,
       "fiscal_quarter": "Q3",
-      "filed_at": "2026-08-26",
-      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/",
-      "source_document": "0001045810-25-000230",
+      "filed_at": "2026-12-09",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "source_document": "0001045810-26-000101",
       "source_tag": "us-gaap:PaymentsToAcquireProductiveAssets",
       "provenance": "calculated",
       "component_ids": [
-        "8508246c3b21c58b4ea561c3",
+        "ba4fd9c235ee17b633b195a3",
         "7130cb9f3478088646aff217"
       ],
       "methodology_note": "Current cumulative value minus prior cumulative value; same fiscal start/concept, no conflicting subsequent revision",
       "missing_reason": null,
-      "retrieved_at": "2026-11-27T04:50:24+00:00"
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
     },
     {
       "record_id": "NVDA:data_center_revenue:2025-10-26",
@@ -8040,9 +8039,9 @@
       "period_type": "quarter",
       "fiscal_year": 2026,
       "fiscal_quarter": "Q3",
-      "filed_at": "2026-08-26",
-      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/",
-      "source_document": "0001045810-25-000230",
+      "filed_at": "2026-12-09",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "source_document": "0001045810-26-000101",
       "source_tag": null,
       "provenance": "calculated",
       "component_ids": [
@@ -8051,7 +8050,7 @@
       ],
       "methodology_note": "Operating cash flow minus cash CapEx; common simplified FCF, not a GAAP line item",
       "missing_reason": null,
-      "retrieved_at": "2026-11-27T04:50:24+00:00"
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
     },
     {
       "record_id": "NVDA:operating_cash_flow:2025-10-26",
@@ -8065,18 +8064,18 @@
       "period_type": "quarter",
       "fiscal_year": 2026,
       "fiscal_quarter": "Q3",
-      "filed_at": "2026-08-26",
-      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/",
-      "source_document": "0001045810-25-000230",
+      "filed_at": "2026-12-09",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "source_document": "0001045810-26-000101",
       "source_tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
       "provenance": "calculated",
       "component_ids": [
-        "ce01b8a21806609ce7175c6c",
+        "5e2e56c33681eca18cf330ae",
         "6ea6538ce40fe083849cdfee"
       ],
       "methodology_note": "Current cumulative value minus prior cumulative value; same fiscal start/concept, no conflicting subsequent revision",
       "missing_reason": null,
-      "retrieved_at": "2026-11-27T04:50:24+00:00"
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
     },
     {
       "record_id": "NVDA:revenue:2025-10-26",
@@ -8090,17 +8089,17 @@
       "period_type": "quarter",
       "fiscal_year": 2026,
       "fiscal_quarter": "Q3",
-      "filed_at": "2025-11-19",
-      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/",
-      "source_document": "0001045810-25-000230",
+      "filed_at": "2026-12-09",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "source_document": "0001045810-26-000101",
       "source_tag": "us-gaap:Revenues",
       "provenance": "reported",
       "component_ids": [
-        "337ea4d3baa09a10c3abc603"
+        "e41068b60267ae4c1e818230"
       ],
       "methodology_note": "Standalone reported duration",
       "missing_reason": null,
-      "retrieved_at": "2026-11-27T04:50:24+00:00"
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
     },
     {
       "record_id": "NVDA:cash_capex:2026-01-25",
@@ -8114,18 +8113,18 @@
       "period_type": "quarter",
       "fiscal_year": 2026,
       "fiscal_quarter": "Q4",
-      "filed_at": "2026-02-25",
+      "filed_at": "2026-12-09",
       "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
       "source_document": "0001045810-26-000021",
       "source_tag": "us-gaap:PaymentsToAcquireProductiveAssets",
       "provenance": "calculated",
       "component_ids": [
         "d8c83c4a7c50a114ce351678",
-        "8508246c3b21c58b4ea561c3"
+        "ba4fd9c235ee17b633b195a3"
       ],
       "methodology_note": "Current cumulative value minus prior cumulative value; same fiscal start/concept, no conflicting subsequent revision",
       "missing_reason": null,
-      "retrieved_at": "2026-11-27T04:50:24+00:00"
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
     },
     {
       "record_id": "NVDA:data_center_revenue:2026-01-25",
@@ -8168,7 +8167,7 @@
       "period_type": "quarter",
       "fiscal_year": 2026,
       "fiscal_quarter": "Q4",
-      "filed_at": "2026-02-25",
+      "filed_at": "2026-12-09",
       "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
       "source_document": "0001045810-26-000021",
       "source_tag": null,
@@ -8179,7 +8178,7 @@
       ],
       "methodology_note": "Operating cash flow minus cash CapEx; common simplified FCF, not a GAAP line item",
       "missing_reason": null,
-      "retrieved_at": "2026-11-27T04:50:24+00:00"
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
     },
     {
       "record_id": "NVDA:operating_cash_flow:2026-01-25",
@@ -8193,18 +8192,18 @@
       "period_type": "quarter",
       "fiscal_year": 2026,
       "fiscal_quarter": "Q4",
-      "filed_at": "2026-02-25",
+      "filed_at": "2026-12-09",
       "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
       "source_document": "0001045810-26-000021",
       "source_tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
       "provenance": "calculated",
       "component_ids": [
         "57a1270d1ef8e69361297735",
-        "ce01b8a21806609ce7175c6c"
+        "5e2e56c33681eca18cf330ae"
       ],
       "methodology_note": "Current cumulative value minus prior cumulative value; same fiscal start/concept, no conflicting subsequent revision",
       "missing_reason": null,
-      "retrieved_at": "2026-11-27T04:50:24+00:00"
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
     },
     {
       "record_id": "NVDA:revenue:2026-01-25",
@@ -8218,18 +8217,18 @@
       "period_type": "quarter",
       "fiscal_year": 2026,
       "fiscal_quarter": "Q4",
-      "filed_at": "2026-02-25",
+      "filed_at": "2026-12-09",
       "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/",
       "source_document": "0001045810-26-000021",
       "source_tag": "us-gaap:Revenues",
       "provenance": "calculated",
       "component_ids": [
         "430148f5be344a7b3418a130",
-        "1eafd332d64033f7250957ad"
+        "7402a124fed34517e1459c63"
       ],
       "methodology_note": "Current cumulative value minus prior cumulative value; same fiscal start/concept, no conflicting subsequent revision",
       "missing_reason": null,
-      "retrieved_at": "2026-11-27T04:50:24+00:00"
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
     },
     {
       "record_id": "NVDA:cash_capex:2026-04-26",
@@ -8486,6 +8485,31 @@
       "retrieved_at": "2026-11-27T04:50:24+00:00"
     },
     {
+      "record_id": "NVDA:cash_capex:2026-10-25",
+      "issuer": "NVDA",
+      "metric": "cash_capex",
+      "value": 4422000000,
+      "currency": "USD",
+      "scale": "raw_usd",
+      "period_start": "2026-07-27",
+      "period_end": "2026-10-25",
+      "period_type": "quarter",
+      "fiscal_year": 2027,
+      "fiscal_quarter": "Q3",
+      "filed_at": "2026-12-09",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "source_document": "0001045810-26-000101",
+      "source_tag": "us-gaap:PaymentsToAcquireProductiveAssets",
+      "provenance": "calculated",
+      "component_ids": [
+        "031f5ff7003efee1f8c2c64f",
+        "f7261d2cfe0c7669afcc17dc"
+      ],
+      "methodology_note": "Current cumulative value minus prior cumulative value; same fiscal start/concept, no conflicting subsequent revision",
+      "missing_reason": null,
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
+    },
+    {
       "record_id": "NVDA:data_center_revenue:2026-10-25",
       "issuer": "NVDA",
       "metric": "data_center_revenue",
@@ -8513,6 +8537,80 @@
       "original_reported_value": 107610,
       "original_reported_unit": "USD_millions",
       "definition_version": "FY2027-recast"
+    },
+    {
+      "record_id": "NVDA:free_cash_flow:2026-10-25",
+      "issuer": "NVDA",
+      "metric": "free_cash_flow",
+      "value": 43832000000,
+      "currency": "USD",
+      "scale": "raw_usd",
+      "period_start": "2026-07-27",
+      "period_end": "2026-10-25",
+      "period_type": "quarter",
+      "fiscal_year": 2027,
+      "fiscal_quarter": "Q3",
+      "filed_at": "2026-12-09",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "source_document": "0001045810-26-000101",
+      "source_tag": null,
+      "provenance": "calculated",
+      "component_ids": [
+        "NVDA:operating_cash_flow:2026-10-25",
+        "NVDA:cash_capex:2026-10-25"
+      ],
+      "methodology_note": "Operating cash flow minus cash CapEx; common simplified FCF, not a GAAP line item",
+      "missing_reason": null,
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
+    },
+    {
+      "record_id": "NVDA:operating_cash_flow:2026-10-25",
+      "issuer": "NVDA",
+      "metric": "operating_cash_flow",
+      "value": 48254000000,
+      "currency": "USD",
+      "scale": "raw_usd",
+      "period_start": "2026-07-27",
+      "period_end": "2026-10-25",
+      "period_type": "quarter",
+      "fiscal_year": 2027,
+      "fiscal_quarter": "Q3",
+      "filed_at": "2026-12-09",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "source_document": "0001045810-26-000101",
+      "source_tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "provenance": "calculated",
+      "component_ids": [
+        "f8a6f31211407830bb7d95c1",
+        "787fc4b746742fead12d9c6a"
+      ],
+      "methodology_note": "Current cumulative value minus prior cumulative value; same fiscal start/concept, no conflicting subsequent revision",
+      "missing_reason": null,
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
+    },
+    {
+      "record_id": "NVDA:revenue:2026-10-25",
+      "issuer": "NVDA",
+      "metric": "revenue",
+      "value": 115844000000,
+      "currency": "USD",
+      "scale": "raw_usd",
+      "period_start": "2026-07-27",
+      "period_end": "2026-10-25",
+      "period_type": "quarter",
+      "fiscal_year": 2027,
+      "fiscal_quarter": "Q3",
+      "filed_at": "2026-12-09",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "source_document": "0001045810-26-000101",
+      "source_tag": "us-gaap:Revenues",
+      "provenance": "reported",
+      "component_ids": [
+        "e0d15f3e65bb6399d178ecd2"
+      ],
+      "methodology_note": "Standalone reported duration",
+      "missing_reason": null,
+      "retrieved_at": "2026-12-11T16:24:45+00:00"
     }
   ],
   "source_observations": [
@@ -8541,6 +8639,33 @@
         "fp": "Q3",
         "form": "10-Q",
         "filed": "2025-11-19"
+      }
+    },
+    {
+      "record_id": "031f5ff7003efee1f8c2c64f",
+      "issuer": "NVDA",
+      "metric": "cash_capex",
+      "value": 8856000000,
+      "unit": "USD",
+      "period_start": "2026-01-26",
+      "period_end": "2026-10-25",
+      "filed_at": "2026-12-09",
+      "accession": "0001045810-26-000101",
+      "form": "10-Q",
+      "source_tag": "us-gaap:PaymentsToAcquireProductiveAssets",
+      "source_label": "Payments to Acquire Productive Assets",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "retrieved_at": "2026-12-11T16:24:45+00:00",
+      "priority": 0,
+      "original": {
+        "start": "2026-01-26",
+        "end": "2026-10-25",
+        "val": 8856000000,
+        "accn": "0001045810-26-000101",
+        "fy": 2027,
+        "fp": "Q3",
+        "form": "10-Q",
+        "filed": "2026-12-09"
       }
     },
     {
@@ -11614,6 +11739,33 @@
       }
     },
     {
+      "record_id": "5e2e56c33681eca18cf330ae",
+      "issuer": "NVDA",
+      "metric": "operating_cash_flow",
+      "value": 66530000000,
+      "unit": "USD",
+      "period_start": "2025-01-27",
+      "period_end": "2025-10-26",
+      "filed_at": "2026-12-09",
+      "accession": "0001045810-26-000101",
+      "form": "10-Q",
+      "source_tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_label": "Net Cash Provided by (Used in) Operating Activities",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "retrieved_at": "2026-12-11T16:24:45+00:00",
+      "priority": 0,
+      "original": {
+        "start": "2025-01-27",
+        "end": "2025-10-26",
+        "val": 66530000000,
+        "accn": "0001045810-26-000101",
+        "fy": 2027,
+        "fp": "Q3",
+        "form": "10-Q",
+        "filed": "2026-12-09"
+      }
+    },
+    {
       "record_id": "5e8e34967e79b0b0b37f9551",
       "issuer": "META",
       "metric": "operating_cash_flow",
@@ -12192,6 +12344,33 @@
         "form": "10-Q",
         "filed": "2025-01-29",
         "frame": "CY2023Q4"
+      }
+    },
+    {
+      "record_id": "7402a124fed34517e1459c63",
+      "issuer": "NVDA",
+      "metric": "revenue",
+      "value": 147811000000,
+      "unit": "USD",
+      "period_start": "2025-01-27",
+      "period_end": "2025-10-26",
+      "filed_at": "2026-12-09",
+      "accession": "0001045810-26-000101",
+      "form": "10-Q",
+      "source_tag": "us-gaap:Revenues",
+      "source_label": "Revenues",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "retrieved_at": "2026-12-11T16:24:45+00:00",
+      "priority": 0,
+      "original": {
+        "start": "2025-01-27",
+        "end": "2025-10-26",
+        "val": 147811000000,
+        "accn": "0001045810-26-000101",
+        "fy": 2027,
+        "fp": "Q3",
+        "form": "10-Q",
+        "filed": "2026-12-09"
       }
     },
     {
@@ -13825,6 +14004,33 @@
       }
     },
     {
+      "record_id": "ba4fd9c235ee17b633b195a3",
+      "issuer": "NVDA",
+      "metric": "cash_capex",
+      "value": 4758000000,
+      "unit": "USD",
+      "period_start": "2025-01-27",
+      "period_end": "2025-10-26",
+      "filed_at": "2026-12-09",
+      "accession": "0001045810-26-000101",
+      "form": "10-Q",
+      "source_tag": "us-gaap:PaymentsToAcquireProductiveAssets",
+      "source_label": "Payments to Acquire Productive Assets",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "retrieved_at": "2026-12-11T16:24:45+00:00",
+      "priority": 0,
+      "original": {
+        "start": "2025-01-27",
+        "end": "2025-10-26",
+        "val": 4758000000,
+        "accn": "0001045810-26-000101",
+        "fy": 2027,
+        "fp": "Q3",
+        "form": "10-Q",
+        "filed": "2026-12-09"
+      }
+    },
+    {
       "record_id": "bd4ad23811ea88a0b20129ef",
       "issuer": "GOOGL",
       "metric": "revenue",
@@ -14962,6 +15168,34 @@
       }
     },
     {
+      "record_id": "e0d15f3e65bb6399d178ecd2",
+      "issuer": "NVDA",
+      "metric": "revenue",
+      "value": 115844000000,
+      "unit": "USD",
+      "period_start": "2026-07-27",
+      "period_end": "2026-10-25",
+      "filed_at": "2026-12-09",
+      "accession": "0001045810-26-000101",
+      "form": "10-Q",
+      "source_tag": "us-gaap:Revenues",
+      "source_label": "Revenues",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "retrieved_at": "2026-12-11T16:24:45+00:00",
+      "priority": 0,
+      "original": {
+        "start": "2026-07-27",
+        "end": "2026-10-25",
+        "val": 115844000000,
+        "accn": "0001045810-26-000101",
+        "fy": 2027,
+        "fp": "Q3",
+        "form": "10-Q",
+        "filed": "2026-12-09",
+        "frame": "CY2026Q3"
+      }
+    },
+    {
       "record_id": "e13d4d1b849c121968f34995",
       "issuer": "MSFT",
       "metric": "operating_cash_flow",
@@ -15234,6 +15468,34 @@
         "form": "10-K",
         "filed": "2026-01-29",
         "frame": "CY2024"
+      }
+    },
+    {
+      "record_id": "e41068b60267ae4c1e818230",
+      "issuer": "NVDA",
+      "metric": "revenue",
+      "value": 57006000000,
+      "unit": "USD",
+      "period_start": "2025-07-28",
+      "period_end": "2025-10-26",
+      "filed_at": "2026-12-09",
+      "accession": "0001045810-26-000101",
+      "form": "10-Q",
+      "source_tag": "us-gaap:Revenues",
+      "source_label": "Revenues",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "retrieved_at": "2026-12-11T16:24:45+00:00",
+      "priority": 0,
+      "original": {
+        "start": "2025-07-28",
+        "end": "2025-10-26",
+        "val": 57006000000,
+        "accn": "0001045810-26-000101",
+        "fy": 2027,
+        "fp": "Q3",
+        "form": "10-Q",
+        "filed": "2026-12-09",
+        "frame": "CY2025Q3"
       }
     },
     {
@@ -15814,6 +16076,33 @@
         "fp": "Q3",
         "form": "10-Q",
         "filed": "2022-11-18"
+      }
+    },
+    {
+      "record_id": "f8a6f31211407830bb7d95c1",
+      "issuer": "NVDA",
+      "metric": "operating_cash_flow",
+      "value": 122675000000,
+      "unit": "USD",
+      "period_start": "2026-01-26",
+      "period_end": "2026-10-25",
+      "filed_at": "2026-12-09",
+      "accession": "0001045810-26-000101",
+      "form": "10-Q",
+      "source_tag": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+      "source_label": "Net Cash Provided by (Used in) Operating Activities",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/",
+      "retrieved_at": "2026-12-11T16:24:45+00:00",
+      "priority": 0,
+      "original": {
+        "start": "2026-01-26",
+        "end": "2026-10-25",
+        "val": 122675000000,
+        "accn": "0001045810-26-000101",
+        "fy": 2027,
+        "fp": "Q3",
+        "form": "10-Q",
+        "filed": "2026-12-09"
       }
     },
     {

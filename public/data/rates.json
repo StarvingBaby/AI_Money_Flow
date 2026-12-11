@@ -2,16 +2,16 @@
   "schema_version": 1,
   "kind": "risk_free_rates",
   "series_id": "DGS3MO",
-  "dataset_version": "587dc89380edffd3",
+  "dataset_version": "cf1936f51156ee9f",
   "requested_start": "2023-11-20",
-  "requested_end": "2026-12-09",
-  "latest_observation_date": "2026-12-07",
-  "generated_at": "2026-12-09T12:46:36+00:00",
-  "last_successful_update": "2026-12-09T12:46:40+00:00",
+  "requested_end": "2026-12-11",
+  "latest_observation_date": "2026-12-09",
+  "generated_at": "2026-12-11T16:24:44+00:00",
+  "last_successful_update": "2026-12-11T16:24:48+00:00",
   "source": {
     "provider": "FRED",
     "source_url": "https://fred.stlouisfed.org/series/DGS3MO",
-    "download_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO&cosd=2023-11-20&coed=2026-12-09",
+    "download_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO&cosd=2023-11-20&coed=2026-12-11",
     "agency": "Board of Governors of the Federal Reserve System (US)",
     "release": "H.15 Selected Interest Rates",
     "unit": "percent_per_annum",
@@ -19,8 +19,8 @@
     "frequency": "daily",
     "seasonal_adjustment": "not_seasonally_adjusted",
     "transport": "csv",
-    "retrieved_at": "2026-12-09T12:46:40+00:00",
-    "raw_sha256": "976bb84aced19930504ae4556b0a5c3bae0d5e8ffc192f5137415cd48cac75f0",
+    "retrieved_at": "2026-12-11T16:24:48+00:00",
+    "raw_sha256": "3947868a86933e8e9fd056bacea1144913968c3d1bb5ae0f0bed3ca061927a06",
     "rights": "public_domain_citation_requested",
     "license_url": "https://fred.stlouisfed.org/legal/",
     "attribution": "Board of Governors of the Federal Reserve System (US), DGS3MO, retrieved from FRED, Federal Reserve Bank of St. Louis; https://fred.stlouisfed.org/series/DGS3MO"
@@ -7835,13 +7835,27 @@
     },
     {
       "observation_date": "2026-12-08",
+      "yield_percent": 4.37,
+      "original_value": "4.37",
+      "status": "reported",
+      "missing_reason": null
+    },
+    {
+      "observation_date": "2026-12-09",
+      "yield_percent": 4.38,
+      "original_value": "4.38",
+      "status": "reported",
+      "missing_reason": null
+    },
+    {
+      "observation_date": "2026-12-10",
       "yield_percent": null,
       "original_value": null,
       "status": "no_observation",
       "missing_reason": "No source observation (weekend, holiday or unreleased/unavailable date); not filled"
     },
     {
-      "observation_date": "2026-12-09",
+      "observation_date": "2026-12-11",
       "yield_percent": null,
       "original_value": null,
       "status": "no_observation",
